@@ -63,7 +63,9 @@ def run_ingest(
         raise GrobidUnavailable()
 
     to_remove = list(plan.removed)
-    if not force and len(to_remove) > 1 and not confirm_removals(to_remove):
+    on_disk_hashes = {h for _, h in on_disk}
+    really_gone = [(h, p) for h, p in to_remove if h not in on_disk_hashes]  # avec --force, le reste est retraité
+    if len(really_gone) > 1 and not confirm_removals(really_gone):
         report.aborted = True
         return report
 

@@ -137,3 +137,11 @@ def test_author_decisions_from_overrides_are_used(tmp_settings, store, make_doc,
     r = run_ingest(tmp_settings, FakeParser(make_doc, docs=docs), store, confirm_removals=YES)
     assert r.new_author_reviews == 0 and store.list_authors("varet")[0].document_count == 2
     assert load_overrides(tmp_settings.paths.overrides_path).author_aliases  # fichier intact
+
+
+def test_force_with_missing_files_still_needs_confirmation(tmp_settings, store, make_doc, pdfs):
+    run_ingest(tmp_settings, FakeParser(make_doc), store, confirm_removals=YES)
+    for name in ("a.pdf", "b.pdf", "b (1).pdf"):
+        (tmp_settings.paths.pdf_dir / name).unlink()
+    r = run_ingest(tmp_settings, FakeParser(make_doc), store, force=True, confirm_removals=NO)
+    assert r.aborted and store.stats()["documents"] == 2
