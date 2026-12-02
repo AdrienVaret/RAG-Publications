@@ -145,3 +145,14 @@ def test_force_with_missing_files_still_needs_confirmation(tmp_settings, store, 
         (tmp_settings.paths.pdf_dir / name).unlink()
     r = run_ingest(tmp_settings, FakeParser(make_doc), store, force=True, confirm_removals=NO)
     assert r.aborted and store.stats()["documents"] == 2
+
+
+def test_reapply_keeps_merge_decision(tmp_settings, store, make_doc, pdfs):
+    from rag_publications.ingest.pipeline import reapply_document
+
+    run_ingest(tmp_settings, FakeParser(make_doc), store, confirm_removals=YES)
+    keep, drop = sorted(r.id for r in store.list_documents())
+    save_overrides(Overrides(merged=[(keep, drop)]), tmp_settings.paths.overrides_path)
+    store.set_superseded(drop, keep)
+    reapply_document(tmp_settings, store, drop)
+    assert [r.id for r in store.list_documents()] == [keep]

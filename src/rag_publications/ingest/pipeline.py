@@ -63,6 +63,9 @@ def reapply_document(settings: Settings, store: Store, doc_id: str) -> None:
         doc_id, detail.file_path, doc, extracted, doc_type, page_count, store_parser(store, doc_id),
         dict(overrides.author_aliases), _pair_set(overrides.author_distinct),
     )
+    for keep, drop in overrides.merged:
+        if doc_id in (keep, drop):
+            store.set_superseded(drop, keep)
 
 
 def store_parser(store: Store, doc_id: str) -> str:
