@@ -207,6 +207,10 @@ class Store:
                 "UPDATE duplicate_candidates SET status = ? WHERE doc_a = ? AND doc_b = ?", (status, a, b)
             )
 
+    def update_path(self, doc_id: str, file_path: str) -> None:
+        with self.conn:
+            self.conn.execute("UPDATE documents SET file_path = ? WHERE id = ?", (file_path, doc_id))
+
     def set_superseded(self, drop_id: str, keep_id: str) -> None:
         with self.conn:
             self.conn.execute("UPDATE documents SET superseded_by = ? WHERE id = ?", (keep_id, drop_id))

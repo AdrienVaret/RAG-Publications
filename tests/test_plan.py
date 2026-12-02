@@ -60,3 +60,14 @@ def test_pdf_info(sample_pdf, tmp_path):
     bad = tmp_path / "bad.pdf"
     bad.write_bytes(b"not a pdf")
     assert pdf_info(bad) == (0, "")
+
+
+def test_exact_duplicate_keeps_shortest_name(tmp_path):
+    p = plan_ingest([(tmp_path / "x (1).pdf", "h"), (tmp_path / "x.pdf", "h")], {}, tmp_path, force=False)
+    assert p.new == [(tmp_path / "x.pdf", "h")] and p.exact_duplicates == [(tmp_path / "x (1).pdf", "h")]
+
+
+def test_exact_duplicate_keeps_known_path(tmp_path):
+    known = {"h": KnownDoc("x (1).pdf", "ok")}
+    p = plan_ingest([(tmp_path / "x (1).pdf", "h"), (tmp_path / "x.pdf", "h")], known, tmp_path, force=False)
+    assert p.unchanged == ["h"] and p.moved == [] and p.exact_duplicates == [(tmp_path / "x.pdf", "h")]
