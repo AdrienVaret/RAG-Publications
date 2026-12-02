@@ -8,6 +8,8 @@ import httpx
 
 from rag_publications.config import GrobidSettings
 from rag_publications.parsing.base import ParseError
+from rag_publications.parsing.models import ParsedDocument
+from rag_publications.parsing.tei import tei_to_document
 
 _COORD_ELEMENTS = ("head", "p", "figure", "biblStruct")
 
@@ -27,6 +29,9 @@ class GrobidParser:
         except httpx.HTTPError:
             return False
         return r.status_code == 200 and "true" in r.text.lower()
+
+    def parse(self, pdf_path: Path, doc_id: str) -> ParsedDocument:
+        return tei_to_document(self.fetch_tei(pdf_path, doc_id))
 
     def fetch_tei(self, pdf_path: Path, doc_id: str) -> bytes:
         """Renvoie le TEI du PDF ; réutilise le cache data/parsed/<doc_id>.tei.xml s'il existe."""
