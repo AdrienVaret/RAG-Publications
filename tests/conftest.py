@@ -13,3 +13,15 @@ def tmp_settings(tmp_path) -> Settings:
     s.paths.pdf_dir.mkdir(parents=True, exist_ok=True)
     s.paths.parsed_dir.mkdir(parents=True, exist_ok=True)
     return s
+
+
+@pytest.fixture
+def sample_pdf(tmp_path) -> Path:
+    import pymupdf
+
+    path = tmp_path / "sample.pdf"
+    doc = pymupdf.open()
+    doc.new_page().insert_text((72, 72), "Solving CSP with Decomposition")
+    doc.save(path)
+    doc.close()
+    return path
