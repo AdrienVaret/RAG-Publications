@@ -12,6 +12,7 @@ from rich.table import Table
 
 from rag_publications.config import Settings, load_settings
 from rag_publications.ingest.doctype import DOC_TYPES
+from rag_publications.ingest.names import normalize_title
 from rag_publications.ingest.pipeline import GrobidUnavailable, NotReapplicable, reapply_document, run_ingest
 from rag_publications.overrides import DocumentOverride, OverridesError, load_overrides, save_overrides
 from rag_publications.parsing.grobid import GrobidParser
@@ -345,3 +346,131 @@ def docs_ignore(ctx: typer.Context, doc1: str, doc2: str):
     store.set_duplicate_status(a, b, "ignored")
     store.close()
     console().print("Documents déclarés distincts.")
+
+
+# ---------------------------------------------------------------- authors
+
+
+def _find_author(store: Store, name: str):
+    """Auteur par nom (exact, alias, puis fragment) ; ambiguïté ou absence → sortie 2."""
+    q = normalize_title(name)
+    rows = store.list_authors()
+    for level in (
+        [a for a in rows if a.normalized_name == q],
+        [a for a in rows if q in a.aliases],
+        [a for a in rows if q and q in a.normalized_name],
+    ):
+        if len(level) == 1:
+            return level[0]
+        if len(level) > 1:
+            c = console()
+            c.print(f"« {name} » correspond à plusieurs auteurs :")
+            for a in level:
+                c.print(f"  - {a.full_name} ({a.document_count} docs)")
+            c.print("Précisez le nom.")
+            raise typer.Exit(2)
+    console().print(f"Aucun auteur ne correspond à « {name} ».")
+    raise typer.Exit(2)
+
+
+@authors_app.command("list")
+def authors_list(
+    ctx: typer.Context,
+    filter: Optional[str] = typer.Argument(None, help="Fragment de nom."),
+    sort: str = typer.Option("name", "--sort", help="name ou docs."),
+):
+    """Auteurs, nombre de documents et variantes connues."""
+    _, store = _open(ctx)
+    rows = store.list_authors(filter)
+    store.close()
+    if sort == "docs":
+        rows.sort(key=lambda a: (-a.document_count, a.normalized_name))
+    t = Table("auteur", "documents", "variantes")
+    for a in rows:
+        t.add_row(a.full_name, str(a.document_count), ", ".join(a.aliases))
+    c = console()
+    c.print(t)
+    c.print(f"{len(rows)} auteur(s).")
+
+
+@authors_app.command("show")
+def authors_show(ctx: typer.Context, name: str):
+    """Variantes, affiliations et documents d'un auteur."""
+    _, store = _open(ctx)
+    a = _find_author(store, name)
+    docs = store.get_author_documents(a.id)
+    store.close()
+    c = console()
+    c.print(f"[bold]{a.full_name}[/bold] — {len(docs)} document(s)")
+    if a.aliases:
+        c.print(f"  variantes     {', '.join(a.aliases)}")
+    if a.affiliations:
+        c.print(f"  affiliations  {'; '.join(a.affiliations)}")
+    _docs_table(c, docs)
+
+
+@authors_app.command("review")
+def authors_review(ctx: typer.Context):
+    """Revue des rapprochements d'auteurs ambigus."""
+    settings, store = _open(ctx)
+    c = console()
+    skipped: set[int] = set()
+    seen_any = False
+    while True:
+        pending = [r for r in store.pending_author_reviews() if r.id not in skipped]
+        if not pending:
+            break
+        seen_any = True
+        r = pending[0]
+        c.print(f"« {r.mention_name} » ({r.document_file}) ↔ « {r.candidate_name} » "
+                f"({r.candidate_doc_count} docs) — même personne ?")
+        answer = typer.prompt("[o]ui / [n]on / [p]asser", default="p").strip().lower()[:1]
+        ov = _load_overrides_or_exit(settings)
+        if answer == "o":
+            ov.author_aliases[r.mention_normalized] = r.candidate_normalized
+            save_overrides(ov, settings.paths.overrides_path)
+            store.merge_authors(r.candidate_id, r.mention_id)
+            c.print("  → fusionnés.")
+        elif answer == "n":
+            pair = (r.mention_normalized, r.candidate_normalized)
+            if pair not in ov.author_distinct:
+                ov.author_distinct.append(pair)
+                save_overrides(ov, settings.paths.overrides_path)
+            store.set_review_status(r.id, "rejected")
+            c.print("  → distincts.")
+        else:
+            skipped.add(r.id)
+    store.close()
+    if not seen_any:
+        c.print("Aucun rapprochement à revoir.")
+
+
+@authors_app.command("merge")
+def authors_merge(ctx: typer.Context, keep: str, drop: str):
+    """Fusionne DROP dans KEEP (KEEP est conservé)."""
+    settings, store = _open(ctx)
+    k, d = _find_author(store, keep), _find_author(store, drop)
+    ov = _load_overrides_or_exit(settings)
+    ov.author_aliases[d.normalized_name] = k.normalized_name
+    save_overrides(ov, settings.paths.overrides_path)
+    store.merge_authors(k.id, d.id)
+    store.close()
+    console().print(f"« {d.full_name} » fusionné dans « {k.full_name} ».")
+
+
+@authors_app.command("split")
+def authors_split(ctx: typer.Context, alias: str, author: str):
+    """Annule un rapprochement : ALIAS n'est plus une variante d'AUTHOR."""
+    settings, store = _open(ctx)
+    a = _find_author(store, author)
+    alias_norm = normalize_title(alias)
+    ov = _load_overrides_or_exit(settings)
+    ov.author_aliases.pop(alias_norm, None)
+    pair = (alias_norm, a.normalized_name)
+    if pair not in ov.author_distinct:
+        ov.author_distinct.append(pair)
+    save_overrides(ov, settings.paths.overrides_path)
+    store.remove_alias(alias_norm)
+    store.close()
+    console().print(f"« {alias} » n'est plus rattaché à « {a.full_name} ». "
+                    "Relancez `rag ingest --force` pour réattribuer les documents.")

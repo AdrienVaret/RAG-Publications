@@ -74,6 +74,8 @@ class ReviewRow:
     candidate_id: int
     candidate_name: str
     candidate_doc_count: int
+    mention_normalized: str = ""
+    candidate_normalized: str = ""
 
 
 @dataclass
@@ -229,6 +231,10 @@ class Store:
             )
             self.conn.execute("DELETE FROM authors WHERE id = ?", (drop_id,))
 
+    def remove_alias(self, alias: str) -> None:
+        with self.conn:
+            self.conn.execute("DELETE FROM author_aliases WHERE alias = ?", (alias,))
+
     def set_review_status(self, review_id: int, status: str) -> None:
         with self.conn:
             self.conn.execute("UPDATE author_review SET status = ? WHERE id = ?", (status, review_id))
@@ -313,9 +319,10 @@ class Store:
 
     def pending_author_reviews(self) -> list[ReviewRow]:
         return [ReviewRow(r["id"], r["document_id"], r["file_path"], r["author_id"], r["mention_name"],
-                          r["candidate_id"], r["candidate_name"], r["n"])
+                          r["candidate_id"], r["candidate_name"], r["n"], r["mention_norm"], r["candidate_norm"])
                 for r in self.conn.execute(
                     """SELECT ar.*, d.file_path, m.full_name AS mention_name, c.full_name AS candidate_name,
+                              m.normalized_name AS mention_norm, c.normalized_name AS candidate_norm,
                               (SELECT COUNT(*) FROM document_authors WHERE author_id = ar.candidate_id) AS n
                        FROM author_review ar JOIN documents d ON d.id = ar.document_id
                        JOIN authors m ON m.id = ar.author_id JOIN authors c ON c.id = ar.candidate_id
