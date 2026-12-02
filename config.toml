@@ -1,0 +1,12 @@
+# Configuration de RAG-Publications. Chemins relatifs à ce fichier.
+
+[paths]
+pdf_dir = "data/pdf"
+parsed_dir = "data/parsed"
+db_path = "data/rag.sqlite"
+overrides_path = "data/overrides.toml"
+
+[grobid]
+url = "http://localhost:8070"
+timeout_s = 300
+consolidate_header = 0   # 0 = pas d'appel à CrossRef
