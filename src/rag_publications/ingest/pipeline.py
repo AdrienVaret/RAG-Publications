@@ -41,6 +41,35 @@ def _pair_set(pairs) -> set[frozenset[str]]:
     return {frozenset(p) for p in pairs}
 
 
+class NotReapplicable(Exception):
+    """Pas de fiche extraite à corriger (document en échec d'analyse)."""
+
+
+def reapply_document(settings: Settings, store: Store, doc_id: str) -> None:
+    """Recalcule la fiche d'un document à partir de sa version extraite et des corrections actuelles.
+
+    Utilisé par `rag docs set/unset`. Au jalon 2, c'est ici qu'on réindexera les chunks du document.
+    """
+    extracted = store.get_extracted(doc_id)
+    if extracted is None:
+        raise NotReapplicable(doc_id)
+    detail = store.get_document(doc_id)
+    overrides = load_overrides(settings.paths.overrides_path)
+    pdf_path = settings.paths.pdf_dir / detail.file_path
+    page_count, first_page = pdf_info(pdf_path) if pdf_path.exists() else (detail.page_count or 0, "")
+    guessed = guess_doc_type(extracted.title, extracted.venue, Path(detail.file_path).name, page_count, first_page)
+    doc, doc_type = apply_document_override(extracted, guessed, overrides.documents.get(doc_id))
+    store.save_document(
+        doc_id, detail.file_path, doc, extracted, doc_type, page_count, store_parser(store, doc_id),
+        dict(overrides.author_aliases), _pair_set(overrides.author_distinct),
+    )
+
+
+def store_parser(store: Store, doc_id: str) -> str:
+    row = store.conn.execute("SELECT parser FROM documents WHERE id = ?", (doc_id,)).fetchone()
+    return row["parser"] if row and row["parser"] else "grobid"
+
+
 def run_ingest(
     settings: Settings,
     parser: Parser,
