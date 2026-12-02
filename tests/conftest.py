@@ -25,3 +25,10 @@ def sample_pdf(tmp_path) -> Path:
     doc.save(path)
     doc.close()
     return path
+
+
+@pytest.fixture
+def parsed_doc():
+    from rag_publications.parsing.tei import tei_to_document
+
+    return tei_to_document((FIXTURES / "sample.tei.xml").read_bytes())
