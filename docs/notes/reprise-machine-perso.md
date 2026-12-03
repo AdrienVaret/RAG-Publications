@@ -11,7 +11,7 @@ Ce document remplace la conversation Claude Code tenue sur le PC de travail (non
 ## Installer la machine perso (Windows)
 
 1. Docker Desktop (active WSL2 lui-même), Git, uv, Claude Code.
-2. Copier le dépôt (avec `.git/`) **et** `data/pdf/` (non versionné, 28 PDF, 57 Mo).
+2. `git clone https://github.com/AdrienVaret/RAG-Publications.git` puis `git switch jalon1-ingestion`, et configurer `git config user.email "31927248+AdrienVaret@users.noreply.github.com"`. Les PDF (`data/pdf/`, non versionnés) sont à retélécharger depuis leurs sources (HAL, theses.fr, éditeurs, arXiv) : seul leur contenu compte, pas leur nom.
 3. Dans le dossier du projet :
    - `uv sync`
    - `docker run -d --name rag-grobid -p 8070:8070 --restart unless-stopped grobid/grobid:0.8.2-crf` (si ce tag n'existe pas, prendre la dernière image CRF de GROBID ; `scripts/grobid.sh` fait la même chose sous Linux/WSL)
