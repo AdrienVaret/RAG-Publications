@@ -37,12 +37,22 @@ def main(
     ctx: typer.Context,
     config: Optional[Path] = typer.Option(None, "--config", help="Fichier de configuration (défaut : config.toml)."),
 ):
+    _force_utf8()
+    ctx.obj = load_settings(config)
+
+
+def _force_utf8() -> None:
     # Sous Windows, une sortie redirigée (pipe, fichier, Git Bash) est en cp1252 :
     # on force l'UTF-8 pour que les accents et symboles (→, ↔, ≤) ne fassent pas planter Rich.
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
-    ctx.obj = load_settings(config)
+
+
+def run() -> None:
+    """Point d'entrée de la commande `rag` (l'aide s'affiche avant le callback)."""
+    _force_utf8()
+    app()
 
 
 def _open(ctx: typer.Context) -> tuple[Settings, Store]:

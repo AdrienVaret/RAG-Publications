@@ -136,3 +136,15 @@ def test_cli_output_survives_non_utf8_pipe(cfg_with_docs):
         capture_output=True, env=env,
     )
     assert r.returncode == 0, r.stderr.decode("utf-8", "replace")[-500:]
+
+
+def test_help_accents_are_utf8_on_pipe():
+    import os
+    import subprocess
+    import sys
+
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONIOENCODING", "PYTHONUTF8")}
+    env["PYTHONIOENCODING"] = "cp1252"
+    r = subprocess.run([sys.executable, "-c", "from rag_publications.cli import run; run()", "--help"],
+                       capture_output=True, env=env)
+    assert "Ingestion incrémentale" in r.stdout.decode("utf-8")

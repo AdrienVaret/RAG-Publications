@@ -18,7 +18,7 @@ dependencies = [
 dev = ["pytest"]
 
 [project.scripts]
-rag = "rag_publications.cli:app"
+rag = "rag_publications.cli:run"
 
 [build-system]
 requires = ["hatchling"]
