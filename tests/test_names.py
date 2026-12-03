@@ -57,3 +57,14 @@ def test_match_other_surname_is_new():
 
 def test_match_different_forename_same_surname_is_new():
     assert match_author("cyril varet", [KnownAuthor(1, "adrien varet")], {}, set()).kind == "new"
+
+
+def test_match_alias_chain_is_followed():
+    aliases = {"a varet": "adrien varet", "adrien varet": "adrien p varet"}
+    m = match_author("a varet", [KnownAuthor(7, "adrien p varet")], aliases, set())
+    assert (m.kind, m.author_id) == ("exact", 7)
+
+
+def test_match_alias_cycle_does_not_hang():
+    m = match_author("x y", [], {"x y": "z y", "z y": "x y"}, set())
+    assert m.kind in ("new", "ambiguous")

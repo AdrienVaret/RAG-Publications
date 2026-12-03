@@ -118,3 +118,21 @@ def test_ingest_malformed_overrides(runner, tmp_path):
     (tmp_path / "data" / "overrides.toml").write_text("[x", encoding="utf-8")
     r = run(runner, str(cfg), "ingest")
     assert r.exit_code == 1 and "overrides.toml" in r.output
+
+
+def test_merge_same_document_is_refused(runner, cfg_with_docs):
+    r = run(runner, cfg_with_docs, "docs", "merge", "benzai_jcim", "3fa9c1")
+    assert r.exit_code == 1 and "benzai_jcim" in run(runner, cfg_with_docs, "docs", "list").output
+
+
+def test_cli_output_survives_non_utf8_pipe(cfg_with_docs):
+    import subprocess
+    import sys
+
+    env = {k: v for k, v in __import__("os").environ.items() if k not in ("PYTHONIOENCODING", "PYTHONUTF8")}
+    env["PYTHONIOENCODING"] = "cp1252"
+    r = subprocess.run(
+        [sys.executable, "-c", "from rag_publications.cli import app; app()", "--config", cfg_with_docs, "docs", "report"],
+        capture_output=True, env=env,
+    )
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")[-500:]

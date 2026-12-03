@@ -30,8 +30,17 @@ class GrobidParser:
             return False
         return r.status_code == 200 and "true" in r.text.lower()
 
+    def has_cached(self, doc_id: str) -> bool:
+        return (self.raw_dir / f"{doc_id}.tei.xml").exists()
+
     def parse(self, pdf_path: Path, doc_id: str) -> ParsedDocument:
-        return tei_to_document(self.fetch_tei(pdf_path, doc_id))
+        tei = self.fetch_tei(pdf_path, doc_id)
+        try:
+            return tei_to_document(tei)
+        except ParseError:
+            # Sortie inexploitable : on ne la garde pas, pour que le document soit vraiment retenté.
+            (self.raw_dir / f"{doc_id}.tei.xml").unlink(missing_ok=True)
+            raise
 
     def fetch_tei(self, pdf_path: Path, doc_id: str) -> bytes:
         """Renvoie le TEI du PDF ; réutilise le cache data/parsed/<doc_id>.tei.xml s'il existe."""

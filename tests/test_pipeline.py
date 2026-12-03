@@ -156,3 +156,11 @@ def test_reapply_keeps_merge_decision(tmp_settings, store, make_doc, pdfs):
     store.set_superseded(drop, keep)
     reapply_document(tmp_settings, store, drop)
     assert [r.id for r in store.list_documents()] == [keep]
+
+
+def test_force_from_cache_does_not_need_grobid(tmp_settings, store, make_doc, pdfs):
+    run_ingest(tmp_settings, FakeParser(make_doc), store, confirm_removals=YES)
+    offline = FakeParser(make_doc, alive=False)
+    offline.has_cached = lambda doc_id: True
+    r = run_ingest(tmp_settings, offline, store, force=True, confirm_removals=YES)
+    assert len(r.processed) == 2

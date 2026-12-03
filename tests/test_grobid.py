@@ -73,3 +73,24 @@ def test_live_grobid_on_real_pdf(tmp_path):
         pytest.skip("GROBID non joignable")
     tei = p.fetch_tei(s.paths.pdf_dir / "ecai2004.pdf", "live")
     assert tei.startswith(b"<?xml") and b"<TEI" in tei
+
+
+def test_unusable_tei_is_not_cached(tmp_path, sample_pdf):
+    calls = []
+
+    def handler(req):
+        calls.append(1)
+        return httpx.Response(200, content=b'<TEI xmlns="http://www.tei-c.org/ns/1.0"><text><body/></text></TEI>')
+
+    p = GrobidParser(GrobidSettings(), tmp_path, _client(handler))
+    for _ in range(2):
+        with pytest.raises(ParseError):
+            p.parse(sample_pdf, "vide")
+    assert len(calls) == 2 and not (tmp_path / "vide.tei.xml").exists()
+
+
+def test_has_cached(tmp_path):
+    p = GrobidParser(GrobidSettings(), tmp_path)
+    assert not p.has_cached("h")
+    (tmp_path / "h.tei.xml").write_bytes(b"<TEI/>")
+    assert p.has_cached("h")

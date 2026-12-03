@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 from rag_publications.ingest.duplicates import DocSummary
-from rag_publications.ingest.names import KnownAuthor, match_author, normalize_name, normalize_title
+from rag_publications.ingest.names import KnownAuthor, match_author, normalize_name, normalize_title, resolve_alias
 from rag_publications.parsing.models import ParsedDocument
 
 SCHEMA = Path(__file__).with_name("schema.sql")
@@ -145,8 +145,20 @@ class Store:
             known = [KnownAuthor(r["id"], r["normalized_name"])
                      for r in self.conn.execute("SELECT id, normalized_name FROM authors")]
             m = match_author(norm, known, all_aliases, distinct)
+            canonical = resolve_alias(norm, all_aliases)
             if m.kind == "exact":
                 author_id = m.author_id
+                if norm == canonical:
+                    # La forme canonique arrive après un alias : elle devient le nom affiché.
+                    self.conn.execute("UPDATE authors SET full_name = ? WHERE id = ? AND normalized_name = ?",
+                                      (author.full_name, author_id, norm))
+            elif canonical != norm:
+                # Décision de l'utilisateur (alias) : on crée l'auteur sous son nom canonique, sans revue.
+                author_id = self.conn.execute(
+                    "INSERT INTO authors (full_name, normalized_name) VALUES (?, ?)", (author.full_name, canonical)
+                ).lastrowid
+                self.conn.execute("INSERT OR REPLACE INTO author_aliases (alias, author_id) VALUES (?, ?)",
+                                  (norm, author_id))
             else:
                 author_id = self.conn.execute(
                     "INSERT INTO authors (full_name, normalized_name) VALUES (?, ?)", (author.full_name, norm)

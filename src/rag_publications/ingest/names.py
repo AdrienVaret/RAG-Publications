@@ -57,13 +57,23 @@ def _forenames_compatible(a: list[str], b: list[str]) -> bool:
     return x == y or (len(x) == 1 and y.startswith(x)) or (len(y) == 1 and x.startswith(y))
 
 
+def resolve_alias(normalized: str, aliases: dict[str, str]) -> str:
+    """Suit la chaîne d'alias (a → b → c) jusqu'au nom canonique ; s'arrête sur un cycle."""
+    seen = {normalized}
+    name = normalized
+    while name in aliases and aliases[name] not in seen:
+        name = aliases[name]
+        seen.add(name)
+    return name
+
+
 def match_author(
     normalized: str,
     known: list[KnownAuthor],
     aliases: dict[str, str],
     distinct: set[frozenset[str]],
 ) -> AuthorMatch:
-    name = aliases.get(normalized, normalized)
+    name = resolve_alias(normalized, aliases)
     for k in known:
         if k.normalized_name == name:
             return AuthorMatch("exact", k.id)

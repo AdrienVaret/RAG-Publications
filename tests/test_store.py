@@ -114,3 +114,12 @@ def test_document_summaries(store, parsed_doc):
     save(store, "h1", parsed_doc)
     [s] = store.document_summaries()
     assert (s.id, s.doi, s.author_names) == ("h1", "10.1/abc", {"philippe jegou", "a varet"})
+
+
+def test_alias_survives_processing_order(store, make_doc):
+    aliases = {"a varet": "adrien varet"}
+    save(store, "h1", make_doc(authors=[("A.", "Varet")]), author_aliases=aliases)
+    save(store, "h2", make_doc(authors=[("Adrien", "Varet")]), author_aliases=aliases)
+    [author] = store.list_authors("varet")
+    assert author.document_count == 2 and author.full_name == "Adrien Varet"
+    assert store.pending_author_reviews() == []

@@ -62,3 +62,11 @@ def test_apply_none_is_identity(parsed_doc):
 
 def test_unknown_keys():
     assert unknown_document_keys(Overrides(documents={"zz": DocumentOverride()}), {"aa"}) == ["zz"]
+
+
+@pytest.mark.parametrize("content", ["duplicates = 5\n", 'authors = "x"\n', "documents = [1]\n"])
+def test_wrong_shape_reports_error(tmp_path, content):
+    p = tmp_path / "o.toml"
+    p.write_text(content, encoding="utf-8")
+    with pytest.raises(OverridesError):
+        load_overrides(p)

@@ -91,7 +91,9 @@ def run_ingest(
 
     todo = plan.to_process
     is_alive = getattr(parser, "is_alive", None)
-    if todo and is_alive is not None and not is_alive():
+    has_cached = getattr(parser, "has_cached", lambda doc_id: False)
+    needs_parser = [h for _, h in todo if not has_cached(h)]
+    if needs_parser and is_alive is not None and not is_alive():
         raise GrobidUnavailable()
 
     to_remove = list(plan.removed)

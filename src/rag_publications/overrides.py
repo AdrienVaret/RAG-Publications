@@ -48,6 +48,9 @@ def load_overrides(path: Path) -> Overrides:
         raise OverridesError(f"{path} : TOML invalide ({e})") from e
     dup = raw.get("duplicates", {})
     authors = raw.get("authors", {})
+    for section, value in (("duplicates", dup), ("authors", authors)):
+        if not isinstance(value, dict):
+            raise OverridesError(f"{path} : la section [{section}] doit être une table")
     try:
         return Overrides(
             documents=raw.get("documents", {}),

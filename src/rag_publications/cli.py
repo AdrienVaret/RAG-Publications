@@ -37,6 +37,11 @@ def main(
     ctx: typer.Context,
     config: Optional[Path] = typer.Option(None, "--config", help="Fichier de configuration (défaut : config.toml)."),
 ):
+    # Sous Windows, une sortie redirigée (pipe, fichier, Git Bash) est en cp1252 :
+    # on force l'UTF-8 pour que les accents et symboles (→, ↔, ≤) ne fassent pas planter Rich.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ctx.obj = load_settings(config)
 
 
@@ -324,6 +329,9 @@ def docs_merge(ctx: typer.Context, keep: str, drop: str):
     """Garde KEEP et retire DROP (doublon)."""
     settings, store = _open(ctx)
     keep_id, drop_id = _resolve(store, keep), _resolve(store, drop)
+    if keep_id == drop_id:
+        console().print("[red]Les deux arguments désignent le même document : rien à fusionner.[/red]")
+        raise typer.Exit(1)
     ov = _load_overrides_or_exit(settings)
     if (keep_id, drop_id) not in ov.merged:
         ov.merged.append((keep_id, drop_id))
