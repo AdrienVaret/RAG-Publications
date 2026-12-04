@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader xml:lang="en">
+    <fileDesc>
+      <titleStmt>
+        <title level="a" type="main">Solving CSP with   Decomposition</title>
+      </titleStmt>
+      <sourceDesc>
+        <biblStruct>
+          <analytic>
+            <author>
+              <persName><forename type="first">Philippe</forename><surname>Jégou</surname></persName>
+              <affiliation><orgName type="institution">LIS, Aix-Marseille Université</orgName></affiliation>
+            </author>
+            <author>
+              <persName><forename type="first">A</forename><surname>Varet</surname></persName>
+            </author>
+            <author>
+              <persName><forename type="first">Nobody</forename></persName>
+            </author>
+          </analytic>
+          <monogr>
+            <title level="m">Proceedings of CP 2021</title>
+            <imprint><date type="published" when="2021-10-25">2021</date></imprint>
+          </monogr>
+          <idno type="DOI">10.1/abc</idno>
+        </biblStruct>
+      </sourceDesc>
+    </fileDesc>
+    <profileDesc>
+      <textClass><keywords><term>CSP</term><term>decomposition</term></keywords></textClass>
+      <abstract><div><p>We study tree decompositions for CSP.</p></div></abstract>
+    </profileDesc>
+  </teiHeader>
+  <text xml:lang="en">
+    <body>
+      <div><head n="1" coords="1,72,100,200,12">Introduction</head>
+        <p coords="1,72,120,400,60">Constraint satisfaction is hard.</p>
+        <p coords="1,72,200,400,60">Decomposition helps.</p>
+      </div>
+      <div><head n="2" coords="2,72,100,200,12">Method</head>
+        <p coords="2,72,120,400,60">We use hypertrees.</p>
+      </div>
+      <div><p coords="2,72,300,400,60">Orphan paragraph continues the method.</p></div>
+      <div><head n="2.1" coords="3,72,100,200,12">Details</head>
+        <p coords="3,72,120,400,60">More details.</p>
+        <figure type="table" coords="3,72,300,400,100"><head>Table 1</head><label>1</label><figDesc>Results on benchmarks.</figDesc></figure>
+      </div>
+    </body>
+    <back>
+      <div type="references">
+        <listBibl>
+          <biblStruct>
+            <analytic><title level="a" type="main">Hypertree width</title>
+              <author><persName><forename type="first">Georg</forename><surname>Gottlob</surname></persName></author>
+            </analytic>
+            <monogr><title level="j">JCSS</title><imprint><date type="published" when="2002"/></imprint></monogr>
+          </biblStruct>
+          <biblStruct>
+            <monogr><title level="m">A book</title><imprint><date/></imprint></monogr>
+            <idno type="DOI">10.2/xyz</idno>
+          </biblStruct>
+        </listBibl>
+      </div>
+    </back>
+  </text>
+</TEI>
