@@ -1,0 +1,562 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+	<teiHeader xml:lang="en">
+		<fileDesc>
+			<titleStmt>
+				<title level="a" type="main">Decomposition and good recording for solving Max-CSPs</title>
+				<funder>
+					<orgName type="full">BTD</orgName>
+				</funder>
+			</titleStmt>
+			<publicationStmt>
+				<publisher/>
+				<availability status="unknown"><licence/></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<biblStruct>
+					<analytic>
+						<author>
+							<persName><forename type="first">Jégou</forename><surname>Philippe</surname></persName>
+						</author>
+						<author>
+							<persName><forename type="first">Terrioux</forename><surname>Cyril</surname></persName>
+						</author>
+						<title level="a" type="main">Decomposition and good recording for solving Max-CSPs</title>
+					</analytic>
+					<monogr>
+						<imprint>
+							<date/>
+						</imprint>
+					</monogr>
+					<idno type="MD5">F60F3D1C28D2821B1FD37CB4D6625FD0</idno>
+				</biblStruct>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc>
+			<appInfo>
+				<application version="0.8.2" ident="GROBID" when="2026-12-03T08:42+0000">
+					<desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+					<label type="revision">a91ee48</label>
+					<label type="parameters">startPage=-1, endPage=-1, consolidateCitations=0, consolidateHeader=0, consolidateFunders=0, includeRawAffiliations=false, includeRawCitations=false, includeRawCopyrights=false, generateTeiIds=false, generateTeiCoordinates=[head, p, figure, biblStruct], sentenceSegmentation=false, flavor=null</label>
+					<ref target="https://github.com/kermitt2/grobid"/>
+				</application>
+			</appInfo>
+		</encodingDesc>
+		<profileDesc>
+			<abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p coords="1,89.06,157.80,198.13,8.07;1,42.11,168.76,245.08,8.07;1,42.11,179.72,245.08,8.07;1,42.11,190.68,245.08,8.07;1,42.11,201.63,245.08,8.07;1,42.11,212.59,245.08,8.07;1,42.11,223.55,100.95,8.07;1,162.85,223.55,124.34,8.07;1,42.11,234.51,245.08,8.07;1,42.11,245.47,245.08,8.07;1,42.11,256.43,245.08,8.07;1,42.11,267.39,245.08,8.07;1,42.11,278.35,245.08,8.07;1,42.11,289.31,245.08,8.07;1,42.11,300.26,194.73,8.07">22] presents a new method called BTD for solving Valued CSPs and so Max-CSPs. This method based both on enumerative techniques and the tree-decomposition notion provides better theoretical time complexity bounds than classical enumerative methods and aims to benefit of the practical efficiency of enumerative methods thanks to the structural goods which are recorded and exploited during the search. However, <ref type="bibr" target="#b21">[22]</ref> does not provide any experimental result and it does not discuss the way of finding an optimal solution from the optimal cost (because BTD only computes the cost of the best assignment). Providing an optimal solution is an important task for a solver, especially when we consider real-world instances. So, in this paper, we first raise these two questions. Then we explain how a solution can be efficiently computed and we provide experimental results which emphasize the practical interest of BTD.</p></div>
+			</abstract>
+		</profileDesc>
+	</teiHeader>
+	<facsimile>
+		<surface n="1" ulx="0.0" uly="0.0" lrx="595.276" lry="841.89"/>
+		<surface n="2" ulx="0.0" uly="0.0" lrx="595.276" lry="841.89"/>
+		<surface n="3" ulx="0.0" uly="0.0" lrx="595.276" lry="841.89"/>
+		<surface n="4" ulx="0.0" uly="0.0" lrx="595.276" lry="841.89"/>
+		<surface n="5" ulx="0.0" uly="0.0" lrx="595.276" lry="841.89"/>
+	</facsimile>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="1" coords="1,42.11,326.88,103.31,9.82">INTRODUCTION</head><p coords="1,42.11,345.19,245.08,8.07;1,42.11,356.15,245.08,8.07;1,42.11,367.11,245.08,8.07;1,42.11,378.07,245.08,8.07;1,42.11,389.03,245.08,8.07;1,42.11,399.98,245.08,8.07;1,42.11,410.94,245.08,8.07;1,42.11,421.90,245.08,8.07;1,42.11,432.86,245.08,8.07;1,42.11,443.82,245.08,8.07;1,42.11,454.78,245.08,8.07;1,42.11,465.74,245.08,8.07;1,42.11,476.70,245.08,8.07;1,42.11,487.66,245.08,8.07;1,42.11,498.61,245.08,8.07;1,42.11,509.57,245.08,8.07;1,42.11,520.53,245.08,8.07;1,42.11,531.49,192.11,8.07;1,267.69,531.49,6.87,8.07">Many various problems, like boolean formulae satisfiability, configuration, graph coloring, planning, . . . , can be expressed as a Constraint Satisfaction Problem (CSP). A CSP is defined by a set of variables (each one having a finite domain) and a set of constraints. Each constraint forbids some combinations of values for a subset of variables. Solving a CSP requires to assign a value to each variable such that the assignment satisfies all constraints. Determining whether a CSP has a solution is a NP-complete task. When we consider real-world problems, they involve two kinds of constraints: hard constraints which express some physical properties and soft constraints which express notions like possibility or preference. The first ones must be satisfied whereas the second ones can be violated. Unfortunately, representing these problems in the CSP formalism (where each constraint must be satisfied) often produces over-constrained problems which do not have any solution. However, even if there is no perfect solution, we can be interested by finding an assignment which optimizes a certain criterion on the constraint satisfaction. Hence, recently, many extensions of the CSP framework have been proposed (e.g. <ref type="bibr" target="#b5">[6,</ref><ref type="bibr" target="#b1">2,</ref><ref type="bibr" target="#b20">21]</ref>).</p><p coords="1,51.33,542.45,220.03,8.07;1,284.02,542.45,3.17,8.07;1,42.11,553.41,245.08,8.07;1,42.11,564.37,245.08,8.07;1,42.11,575.33,245.08,8.07;1,42.11,586.29,245.08,8.07;1,42.11,597.24,130.73,8.07;1,231.75,597.24,55.44,8.07;1,42.11,608.20,245.08,8.07;1,42.11,619.16,32.86,8.07;1,156.18,619.16,131.01,8.07;1,42.11,630.12,47.54,8.07;1,143.66,630.12,143.52,8.07;1,42.11,641.08,198.72,8.07;1,257.52,641.08,29.67,8.07;1,42.11,652.04,245.08,8.07;1,42.11,663.00,29.88,8.07;1,93.97,663.00,193.22,8.07">In this paper, we focus our study on the Max-CSP problem <ref type="bibr" target="#b5">[6]</ref>. Solving a Max-CSP instance requires to find an assignment which maximizes the number of satisfied constraints. Many algorithms have been defined in the past years for solving this problem. On the one hand, they exploit enumerative techniques like Branch and Bound (BB) or the arc-consistency notion <ref type="bibr" target="#b12">[13,</ref><ref type="bibr" target="#b9">10,</ref><ref type="bibr" target="#b13">14,</ref><ref type="bibr" target="#b3">4]</ref>. On the other hand, some other methods are based on the dynamic programming approach <ref type="bibr" target="#b22">[23,</ref><ref type="bibr" target="#b7">8,</ref><ref type="bibr" target="#b14">15,</ref><ref type="bibr" target="#b15">16,</ref><ref type="bibr" target="#b16">17,</ref><ref type="bibr" target="#b10">11]</ref>. Some of them exploit the problem structure like <ref type="bibr" target="#b7">[8,</ref><ref type="bibr" target="#b14">15,</ref><ref type="bibr" target="#b11">12,</ref><ref type="bibr" target="#b10">11]</ref>. These different approaches have been provided interesting results in some different cases. In <ref type="bibr" target="#b21">[22]</ref>, an hybrid method, called BTD, is presented for solving the Valued CSP problem <ref type="bibr" target="#b20">[21]</ref> which is a generalization of the Max-CSP problem.</p><p coords="1,305.13,157.74,245.08,8.07;1,305.13,168.70,245.08,8.07;1,305.13,179.65,245.08,8.07;1,305.13,190.61,209.28,8.07;1,530.78,190.61,19.42,8.07;1,305.13,201.57,245.08,8.07;1,305.13,212.53,245.08,8.07;1,305.13,223.49,245.08,8.07;1,305.13,234.45,245.08,8.07;1,305.13,245.41,245.08,8.07;1,305.13,256.37,245.08,8.07;1,305.13,267.33,185.10,8.07;1,502.82,267.33,47.38,8.07;1,305.13,278.28,245.08,8.07;1,305.13,289.24,234.25,8.07">This method is based both on enumerative techniques and on the tree-decomposition notion. It aims to benefit from the practical efficiency of enumerative methods while providing better theoretical time complexity bounds than enumerative methods. From <ref type="bibr" target="#b21">[22]</ref>, two important questions are raised. The first one is how we can compute an optimal solution from the optimal cost (because BTD only computes the cost of the best assignment, and not the assignment itself). Providing an optimal solution is one of the most important tasks for a solver, especially when we consider real-world instances. The second raised question deals with the practical efficiency of this method. BTD presents a good behaviour on classical CSPs <ref type="bibr" target="#b6">[7]</ref>. In contrast, its behaviour on the Max-CSP problem is unknown and must be assessed. This article tries to answer these two important questions.</p><p coords="1,314.34,300.20,235.87,8.07;1,305.13,311.16,245.08,8.07;1,305.13,322.12,245.08,8.07;1,305.13,333.08,245.08,8.07;1,305.13,344.04,225.06,8.07">The paper is organized as follows. Section 2 introduces the basic notions about CSPs and Max-CSPs. Section 3 is devoted to the BTD method. Then, section 4 explains how we can compute an optimal solution. Finally, we present some empirical results in section 5, before concluding and giving some ideas of future works in section 6.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2" coords="1,305.13,373.33,101.98,9.82">BASIC NOTIONS</head><p coords="1,305.13,394.31,245.08,8.07;1,305.13,405.27,245.08,8.07;1,305.13,416.23,171.66,8.07;1,476.79,421.21,2.66,4.37;1,483.40,416.23,66.81,8.07;1,305.13,427.19,245.08,8.07;1,305.13,438.15,25.34,8.07;1,330.47,443.03,3.39,4.35;1,334.85,438.15,29.04,7.86;1,363.90,443.27,3.78,4.37;1,368.75,438.15,181.45,8.07;1,305.13,449.11,245.08,8.07;1,305.13,460.07,43.18,8.07;1,348.31,464.78,6.63,5.86;1,357.80,460.07,38.15,7.86;1,395.94,464.78,7.01,6.11;1,404.53,460.07,145.68,8.07;1,305.13,471.03,245.08,8.07;1,305.13,481.98,245.08,8.35">A constraint satisfaction problem (CSP) is defined by a tuple (X, D, C, R). X is a set {x1, . . . , xn} of n variables. Each variable xi takes its values in the finite domain dx i from D. Variables are subject to constraints from C. Each constraint c is defined as a set {xc 1 , . . . , xc k } of variables. A relation rc (from R) is associated with each constraint c such that rc represents the set of allowed tuples over dx c 1 × • • • × dx c k . Note that we can also define constraints by using functions or predicates for instance. Given Y ⊆ X such that Y = {x1, . . . , x k }, an assignment of variables from Y is a tu-</p><formula xml:id="formula_0">ple A = (v1, . . . , v k ) from dx 1 × • • • × dx k . A constraint c is said satisfied by A if c ⊆ Y, (v1, . . . , v k )[c] ∈ rc, violated otherwise.</formula><p coords="1,305.13,514.86,245.08,8.35;1,305.13,525.82,245.08,8.35;1,305.13,536.78,245.08,8.07;1,305.13,547.74,245.08,8.07;1,305.13,558.70,245.08,8.07;1,305.13,569.66,245.08,8.07;1,305.13,580.61,245.08,8.07;1,305.13,591.57,245.08,8.07;1,305.13,602.53,245.08,8.07;1,305.13,613.49,245.08,8.07;1,305.13,624.45,245.08,8.07;1,305.13,635.41,245.08,8.07;1,305.13,646.37,245.08,8.07;1,305.13,657.33,245.08,8.07;1,305.13,668.29,203.07,8.07;1,541.66,668.29,6.87,8.07">We note the assignment (v1, . . . , v k ) in the more meaningful form (x1 ← v1, . . . , x k ← v k ). In this paper, without lost of generality, we only consider binary constraints (i.e. constraints which involve two variables). So, the structure of a CSP can be represented by the graph (X, C), called the constraint graph, whose vertices are the variables of X and for which there an edge between two vertices if the corresponding variables share a constraint. Given an instance, the CSP problem consists in determining whether there is an assignment of each variable which satisfies each constraint. This problem is NP-Complete. Unfortunately, representing real-world instances as a CSP may produce over-constrained instances which do not have any solution. In such cases, as there is no perfect solution, we can be interested by finding an assignment which optimizes a certain criterion on the constraint satisfaction. Hence, in the recent years, many extensions of the CSP framework have been proposed (e.g. <ref type="bibr" target="#b5">[6,</ref><ref type="bibr" target="#b1">2,</ref><ref type="bibr" target="#b20">21]</ref>).</p><p coords="1,314.34,679.24,220.03,8.07;1,547.03,679.24,3.17,8.07;1,305.13,690.20,245.08,8.07;2,42.11,71.11,245.08,8.07;2,42.11,82.07,245.08,8.07;2,42.11,93.03,245.08,8.07;2,42.11,103.99,245.08,8.07;2,42.11,114.95,245.08,8.07;2,42.11,125.91,245.08,8.07;2,42.11,136.86,245.08,8.07;2,42.11,147.82,245.08,8.07;2,42.11,158.78,245.08,8.07;2,42.11,169.74,245.08,8.07;2,42.11,180.70,245.08,8.07;2,42.11,191.66,245.08,8.07;2,42.11,202.62,245.08,8.07;2,42.11,213.58,245.08,8.07;2,42.11,224.54,245.08,8.07;2,42.11,235.49,245.08,8.07;2,42.11,246.45,245.08,8.07;2,42.11,257.41,245.08,8.07;2,42.11,268.37,245.08,8.07;2,42.11,279.33,245.08,8.07;2,42.11,290.29,245.08,8.07;2,42.11,301.25,13.95,8.07;2,68.98,301.25,111.70,8.07;2,235.10,301.25,52.08,8.07;2,42.11,312.21,245.08,8.07;2,42.11,323.17,32.86,8.07;2,167.65,323.17,119.54,8.07;2,42.11,334.12,245.08,8.07;2,42.11,345.08,245.08,8.07;2,42.11,356.04,245.08,8.07;2,42.11,367.00,245.08,8.07;2,42.11,377.96,245.08,8.07;2,42.11,388.92,20.42,8.07;2,79.35,388.92,60.57,8.07;2,197.05,388.92,90.13,8.07;2,42.11,399.88,122.76,8.07;2,220.05,399.88,67.14,8.07;2,42.11,410.84,245.08,8.07;2,42.11,421.80,245.08,8.07;2,42.11,432.76,245.08,8.07;2,42.11,443.71,130.89,8.07;2,184.29,443.71,102.89,8.07;2,42.11,454.67,245.08,8.07;2,42.11,465.63,245.08,8.07;2,42.11,476.59,211.80,8.07;2,274.24,476.59,12.95,8.07;2,42.11,487.55,109.88,8.07;2,168.17,487.55,119.02,8.07;2,42.11,498.51,225.86,8.07">In this paper, we focus our study on the Max-CSP problem <ref type="bibr" target="#b5">[6]</ref>. Solving a Max-CSP instance requires to find an assignment which maximizes the number of satisfied constraints. In other words, we want to minimize the number of violated constraints. The number of constraints violated by an assignment is called the cost of this assignment. Many complete algorithms have been recently developed for solving Max-CSPs. They are often based on enumerative techniques or on dynamic programming approaches. Enumerative methods exploit a lower bound, which underestimates the cost of the best complete extension of the current assignment, and an upper bound which is generally the cost of the best known assignment. Then, if the lower bound does not exceed the upper one, they extend the current assignment by assigning a new variable. Otherwise, they backtrack and try to assign a new value to the last assigned variable. If all the values have been tried, they backtrack again. The efficiency of enumerative methods mostly depends on the quality of the lower and upper bounds. The greater the lower bound (respectively the smaller the upper bound) is, the less nodes are visited and constraint checks performed. The basic enumerative method is Branch and Bound (BB). It simply uses the cost of the current assignment as lower bound. Then, many improvements have been proposed from the classical CSP framework. For instance, the lower bound can be improved by using prospective techniques like Forward-Checking (FC <ref type="bibr" target="#b5">[6]</ref>) or the arc-consistency notion <ref type="bibr" target="#b12">[13,</ref><ref type="bibr" target="#b9">10,</ref><ref type="bibr" target="#b13">14,</ref><ref type="bibr" target="#b3">4]</ref>. On the other hand, some other methods are based on the dynamic programming approach <ref type="bibr" target="#b22">[23,</ref><ref type="bibr" target="#b7">8,</ref><ref type="bibr" target="#b14">15,</ref><ref type="bibr" target="#b15">16,</ref><ref type="bibr" target="#b16">17,</ref><ref type="bibr" target="#b11">12,</ref><ref type="bibr" target="#b10">11]</ref>. These methods divide the problem into different subproblems. Then each subproblem is solved and some informations are recorded during each resolution. These informations are exploited for solving a bigger subproblem, and so on until the whole problem is solved. In particular, they can be used for computing good lower or upper bounds like in Russian dolls search (RDS <ref type="bibr" target="#b22">[23]</ref>) and its variants <ref type="bibr" target="#b14">[15,</ref><ref type="bibr" target="#b15">16,</ref><ref type="bibr" target="#b11">12,</ref><ref type="bibr" target="#b16">17]</ref>. Some of these methods exploit the problem structure like <ref type="bibr" target="#b7">[8,</ref><ref type="bibr" target="#b14">15,</ref><ref type="bibr" target="#b11">12,</ref><ref type="bibr" target="#b10">11]</ref>. From a practical viewpoint, the enumerative methods which use arc-consistency obtain goods results when the instances to solve have a limited size. However, they seem have some difficulties in solving larger instances like the CELAR real-world instances <ref type="bibr" target="#b2">[3]</ref>. On the other hand, dynamic programming methods may seem perform many redundant searches or visit some useless parts of the search space. Nonetheless, in practice, they can obtain interesting results. For instance, RDS <ref type="bibr" target="#b22">[23]</ref> and the Koster's structural method <ref type="bibr" target="#b7">[8]</ref> succeed in solving the SCEN-06 instance of the CELAR (which is one of the hardest instances).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3" coords="2,42.11,526.13,116.99,9.82">THE BTD METHOD</head><p coords="2,42.11,545.44,7.47,8.07;2,69.38,545.44,185.08,8.07;2,274.24,545.44,12.95,8.07;2,42.11,556.40,245.08,8.07;2,42.11,567.36,245.08,8.07;2,42.11,578.32,218.16,8.07;2,279.73,578.32,7.47,8.07;2,42.11,589.28,245.08,8.07;2,42.11,600.24,245.08,8.07;2,42.11,611.20,245.08,8.07;2,42.11,622.16,245.08,8.07;2,42.11,633.12,245.08,8.35;2,42.11,644.07,245.08,8.07;2,42.11,655.03,245.08,8.07;2,42.11,665.99,230.58,8.07;2,284.01,665.99,3.17,8.07;2,42.11,676.95,245.08,8.07;2,42.11,687.91,126.60,8.07;2,305.13,236.52,245.08,8.07;2,305.13,247.48,6.98,8.07;2,331.62,247.48,218.59,8.35">In <ref type="bibr" target="#b21">[22]</ref> a new method is proposed for solving Valued CSPs <ref type="bibr" target="#b20">[21]</ref> and so Max-CSP. This method called BTD (for Backtracking with Tree-Decomposition) is an enumerative method which is guided by a treedecomposition of the constraint graph. A tree-decomposition <ref type="bibr" target="#b17">[18]</ref> of a graph G = (X, E) is a pair (C, T ) with T = (I, F ) a tree and C = {Ci : i ∈ I} a family of subsets of X, such that each cluster Ci is a node of T and verifies: (1) ∪i∈I Ci = X, (2) for each edge {x, y} ∈ E, there exists i ∈ I with {x, y} ⊆ Ci, (3) for all i, j, k ∈ I, if k is on a path from i to j in T , then Ci ∩ Cj ⊆ C k . The width of a treedecomposition (C, T ) is equal to maxi∈I |Ci| -1. The tree-width of G is the minimal width over all the tree-decompositions of G. Note that finding an optimal tree-decomposition is a NP-Hard problem <ref type="bibr" target="#b0">[1]</ref>. However, we can easily compute a good tree-decomposition by using the notion of triangulated graphs. and we note Desc(Cj) the set of variables which belong to Cj or to descendant C k of Cj in the tree rooted in Cj. For instance,</p><formula xml:id="formula_1">Desc(C2) = C2 ∪ C3 = {x2, x3, x4, x5, x6}.</formula><p coords="2,314.34,269.40,235.87,8.07;2,305.13,280.36,245.08,8.07;2,305.13,291.31,245.08,8.07;2,305.13,302.27,245.08,8.07;2,305.13,313.23,245.08,8.07;2,305.13,324.19,245.08,8.07;2,305.13,335.15,245.08,8.07;2,305.13,346.11,245.08,8.07;2,305.13,357.07,245.08,8.07;2,305.13,368.03,245.08,8.07;2,305.13,378.99,245.08,8.07;2,305.13,389.94,245.08,8.07;2,305.13,400.90,32.63,9.75;2,339.04,400.90,211.17,8.07;2,305.13,411.86,245.08,8.07;2,305.13,422.82,245.08,8.07;2,305.13,433.78,245.08,8.07;2,305.13,444.74,245.08,8.07;2,305.13,455.70,101.12,8.07;2,423.36,455.70,126.84,8.07;2,305.13,466.66,245.08,8.07;2,305.13,477.62,194.46,9.64;2,502.98,477.62,47.23,8.07;2,305.13,488.57,30.30,8.07;2,335.43,493.46,3.39,4.35;2,342.72,488.57,19.03,7.86;2,361.75,493.46,3.39,4.35;2,369.05,488.57,50.65,8.07;2,419.70,493.46,3.39,4.35;2,426.99,488.57,19.03,7.86;2,446.02,493.46,3.39,4.35;2,453.32,488.57,19.03,7.86;2,472.34,493.46,3.39,4.35;2,479.64,488.57,70.56,8.07;2,305.13,499.53,245.08,8.07;2,305.13,510.49,245.08,8.07;2,305.13,521.45,245.08,8.07;2,305.13,532.41,245.08,8.07;2,305.13,543.37,245.08,8.07;2,305.13,554.33,245.08,8.07;2,305.13,565.29,245.08,8.07;2,305.13,576.25,244.24,8.07;2,305.13,587.20,245.08,8.07;2,305.13,598.16,226.62,9.75;2,533.03,598.16,17.17,8.07;2,305.13,609.12,245.08,8.07;2,305.13,620.08,245.08,8.07">The first step of BTD consists in computing a tree-decomposition of the constraint graph. The computed tree-decomposition induces a partial variable ordering which allows BTD to exploit some structural properties of the graph and so to prune some parts of the search tree. In fact, variables are assigned according to a depth-first traversal of the rooted tree. In other words, we first assign the variables of the root cluster C1, then we assign the variables of C2, then C3's ones, and so on. For example, x1, x2, . . . , x8 is a possible variable ordering. Furthermore, the tree-decomposition and the variable ordering allow BTD to divide the problem P into many subproblems. Given two clusters Ci and Cj (with Cj a Ci's son), the subproblem rooted in Cj depends on the current assignment A on Ci ∩ Cj. It is denoted P A,C i /C j . Its variable set is equal to Desc(Cj). The domain of each variable which belongs to Ci ∩ Cj is restricted to its value in A. Regarding the constraint set, it contains the constraints which involve at least one variable which exclusively appears in Cj or in a descendant of Cj. For instance, let us consider the CSP whose constraint graph is provided in figure <ref type="figure">1(a)</ref>. We assume that each domain is {1, 2, 3} and each constraint cij = {xi, xj} means xi = xj. Given A = (x2 ← 2, x3 ← 2), the variable set of P A,C 1 /C 2 is Desc(C2), (with dx 2 = dx 3 = {2} and dx 4 = dx 5 = dx 6 = {1, 2, 3}) and its constraint set is {c24, c25, c34, c35, c45, c46, c56}. Note that the constraint c23 does not belong to its constraint set because x2 and x3 appear both in C1. Remark that the definition of subproblems defines a partition of the constraint set. Such a partition ensures that BTD takes into account each constraint only once and so that it safely computes the cost of any assignment. Finally, the tree-decomposition notion permits to define the valued structural good notion (by analogy with the nogood notion). A structural valued good of Ci with respect to Cj (with Cj a Ci's son) is a pair (A, v) with A the current assignment on Ci ∩ Cj and v the optimal cost of the subproblem P A,C i /C j . For instance, if we consider the assignment A = (x2 ← 2, x3 ← 2) on C1 ∩ C2, we obtain the good (A, 0) since the best assignment on</p><formula xml:id="formula_2">Desc(C2) is (x2 ← 2, x3 ← 2, x4 ← 1, x5 ← 3, x6 ← 2) (which violates no constraint because c23 does not belong to P A,C 1 /C 2 ).</formula><p coords="2,314.34,652.96,23.41,8.07;2,348.55,652.96,201.66,8.07;2,305.13,663.92,245.08,8.07;2,305.13,674.88,245.08,8.07;2,305.13,685.83,245.08,8.07;2,305.13,696.79,245.08,8.07;2,305.13,707.75,245.08,8.07;2,305.13,718.71,245.08,8.07;2,305.13,729.67,223.33,10.16;2,531.28,729.67,18.93,8.07">Figure <ref type="figure" target="#fig_1">2</ref> describes the BTD algorithm based on BB. It explores the search space according to the variable ordering induced by the tree-decomposition. So, it begins with the variables of the root cluster C1. Inside a cluster Ci, it proceeds classically like BB by assigning a value to a variable, by maintaining and comparing upper and lower bounds and by backtracking if the lower bound exceeds the upper bound. The bounds in BTD are similar to BB's ones but they only take into account the constraints of the subproblem P A,C p(i) /C i (with</p><formula xml:id="formula_3">BTD(A, Ci, V C i , l C i , α C i ) 1. If V C i = ∅ 2. Then 3. F ← Sons(Ci) 4. While F = ∅ and l C i &lt; α C i Do 5.</formula><p coords="3,72.81,108.33,45.58,6.46;3,42.11,115.53,5.38,6.46">Choose Cj in F 6.</p><p coords="3,72.81,115.66,45.02,6.12;3,42.11,122.72,5.38,6.46">F ← F \{Cj } 7.</p><formula xml:id="formula_4">If (A[Ci ∩ Cj ], v) is a good of Ci/Cj in G Then l C i ← l C i + v 8. Else 9. v ← BTD(A, Cj , Cj \(Cj ∩ Ci), 0, α C 1 ) 10. l C i ← l C i + v 11. Record the good (A[Ci ∩ Cj ], v) of Ci/Cj in G 12. EndIf 13. EndWhile 14. Return l C i 15. Else 16. Choose x ∈ V C i 17. d ← dx 18. While d = ∅ and l C i &lt; α C i Do 19.</formula><p coords="3,70.81,209.00,40.95,6.46;3,42.11,216.02,8.97,6.46">Choose a in d 20.</p><p coords="3,70.81,216.16,37.34,6.12;3,42.11,223.04,8.97,6.46">d ← d\{a} 21.</p><p coords="3,70.81,223.18,209.50,8.34;3,42.11,230.59,8.97,6.46">la ← |{c = {x, y} ∈ C|y ∈ V C i and A ∪ {x ← a} violates c}| 22.</p><p coords="3,70.81,230.59,5.18,6.46">If</p><formula xml:id="formula_5">l C i + la &lt; α C i 23.</formula><p coords="3,70.81,238.43,15.95,6.46;3,42.11,346.74,245.08,8.68;3,42.11,357.70,245.08,8.07;3,42.11,368.66,245.08,8.07;3,42.11,379.62,115.87,10.16;3,158.97,379.62,128.22,8.07;3,42.11,390.58,245.08,8.07;3,42.11,401.54,245.08,8.07;3,42.11,412.49,245.08,8.07;3,42.11,423.45,245.08,8.07;3,42.11,434.41,245.08,8.07;3,42.11,445.37,245.08,8.07;3,42.11,456.33,177.02,9.75;3,220.42,456.33,66.77,8.07;3,42.11,467.29,245.08,8.07;3,42.11,478.25,245.08,8.07;3,42.11,489.21,245.08,8.07;3,42.11,500.17,245.08,8.07;3,42.11,511.12,21.48,8.07">Then C p(i) the Ci's father and A the assignment on Ci ∩ C p(i) ). The lower bound corresponds to the cost of the current assignment on Desc(Ci) while the upper one is defined by the cost of the best known solution for the subproblem P A,C p(i) /C i . When every variable in Ci is assigned, if the lower bound is less than the upper bound, BTD keeps on the search with the first son of Ci (if there is one). More generally, let us consider a son Cj of Ci. Given the current assignment A on Ci, BTD checks whether the assignment A[Ci ∩Cj] corresponds to a valued structural good. If so, BTD adds its associated cost v to the lower bound. Otherwise it extends A on Desc(Cj) in order to compute the optimal cost v of the subproblem P A[C i ∩C j ],C i /C j . Then, it adds v to the lower bound and it records the valued good (A[Ci ∩ Cj], v). If, after having proceeded the son Cj, the lower bound does not exceed the upper bound, BTD keeps on the search with the next son of Ci. Finally, if a failure occurs, BTD tries to modify the current assignment on Ci.</p><formula xml:id="formula_6">α C i ← min(α C i , BTD(A ∪ {x ← a}, Ci, V C i \{x}, l C i + la, α C i )) 24. EndIf 25. EndWhile 26. Return α C i 27. EndIf</formula><p coords="3,51.33,522.08,31.43,8.07;3,89.17,522.08,198.02,8.07;3,42.11,533.04,225.65,8.07;3,267.76,538.02,2.66,4.37;3,271.41,533.04,15.78,7.86;3,42.11,544.00,30.92,7.86;3,73.03,548.98,2.66,4.37;3,76.69,544.00,129.76,8.07;3,206.46,548.98,2.66,4.37;3,210.11,544.00,15.03,8.07;3,225.14,548.98,2.66,4.37;3,232.16,544.00,55.03,8.07;3,42.11,554.96,124.80,8.07;3,166.91,559.94,2.66,4.37;3,174.82,554.96,93.50,8.07;3,268.32,559.94,2.66,4.37;3,276.24,554.96,10.96,8.07;3,42.11,565.92,164.39,8.07">In figure <ref type="figure" target="#fig_1">2</ref>, given an assignment A and a cluster Ci, BTD looks for the best assignment B on Desc(Ci) such that A[Ci\VC i ] = B[Ci\VC i ] and the cost of B is less than αC i . VC i denotes the set of unassigned variables in Ci, lC i the lower bound and αC i the upper bound with respect to the subproblem</p><formula xml:id="formula_7">P A[C i ∩C p(i) ],C p(i) /C i .</formula><p coords="3,42.11,576.88,245.08,8.07;3,42.11,587.84,175.77,8.07;3,217.88,592.82,2.66,4.37;3,221.54,587.84,65.66,8.07;3,42.11,598.80,86.16,8.07">If BTD finds such an assignment, it returns its cost, otherwise it returns a cost greater than (or equal to) αC i . The first call is BTD(∅, C1, C1, 0, +∞).</p><p coords="3,51.33,609.75,184.39,8.07;3,235.71,607.99,3.49,5.24;3,239.70,609.75,47.49,8.07;3,42.11,620.71,76.38,8.07;3,118.49,618.95,3.65,5.24;3,122.65,620.71,45.96,7.86;3,168.60,618.95,14.74,5.24;3,183.84,620.71,103.35,8.07;3,42.11,631.67,245.08,8.35;3,42.11,642.63,31.85,8.07;3,90.40,642.63,196.79,8.07;3,42.11,653.59,245.08,8.07;3,42.11,664.55,58.03,8.07">Finally, BTD has a space complexity in O(n.s.d s ) and a time complexity in O(n.s 2 .m. log(d).d w+1 ) with w + 1 the size of the largest C k and s the size of the largest intersection Ci ∩ Cj with Cj a son of Ci <ref type="bibr" target="#b21">[22]</ref>. These complexities assume that a tree-decomposition has been computed (structural parameters w and s are related to this decomposition).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4" coords="3,42.11,691.38,196.85,9.82">HOW TO COMPUTE A SOLUTION?</head><p coords="3,42.11,709.91,245.08,8.07;3,42.11,720.87,245.08,8.07;3,42.11,731.83,245.08,8.07;3,305.13,71.72,245.08,8.07;3,332.17,82.68,218.04,8.07;3,305.13,93.64,245.08,8.07;3,305.13,104.60,245.08,8.07;3,305.13,115.56,245.08,8.07;3,305.13,126.52,245.08,8.07;3,305.13,137.47,245.08,8.07;3,305.13,148.43,245.08,8.07;3,305.13,159.39,245.08,8.07;3,305.13,170.35,245.08,8.07;3,305.13,181.31,245.08,8.07;3,305.13,192.27,245.08,8.07;3,305.13,203.23,245.08,8.07;3,305.13,214.19,245.08,8.07;3,305.13,225.15,6.98,8.07;3,328.04,225.15,222.16,8.07;3,305.13,236.11,245.08,8.07;3,305.13,247.06,192.72,8.07">BTD only provides the optimal cost α of the instance we want to solve. It does not compute an optimal solution of this instance. Indeed, when BTD exploits a good of Ci with respect to Cj, it does not assign again the variables of Desc(Cj) -(Ci ∩ Cj). What is called in <ref type="bibr" target="#b6">[7,</ref><ref type="bibr" target="#b21">22]</ref> a forward-jump (by analogy with the backjump notion). For instance, after having assigned the variable x3 in C1, if BTD exploits a good on C1 ∩ C2, then, it checks for a good on C1 ∩ C4 without exploring again Desc(C2). Hence, as many variables may be unassigned, BTD cannot provide a solution of the problem we want to solve. It can only look for its optimal cost. Even if computing the optimal cost may be an important task, the main task in the Max-CSP framework is to provide an assignment which minimizes the number of violated constraints. What raises a fundamental question for BTD: how can we compute an optimal solution from the optimal cost provided by BTD? More generally, this question is often raised for algorithms like BTD which make a trade-off between time and space. As an example, the adaptation of Tree-Clustering proposed in <ref type="bibr" target="#b4">[5]</ref> with a limited space-complexity suffers from the same drawback since it only records informations on each separator and then it cannot produce a solution in a backtrack free-manner.</p><p coords="3,314.34,258.02,235.87,8.07;3,305.13,268.98,245.08,8.07;3,305.13,279.94,245.08,8.07;3,305.13,290.90,245.08,8.07;3,305.13,301.86,245.08,8.07;3,305.13,312.82,245.08,8.07;3,305.13,323.78,245.08,8.07;3,305.13,334.74,245.08,8.07;3,305.13,345.69,245.08,8.07;3,305.13,356.65,245.08,8.07;3,305.13,367.61,245.08,8.07;3,305.13,378.57,245.08,8.07;3,305.13,389.53,245.08,8.07;3,305.13,400.49,245.08,8.07;3,305.13,411.45,245.08,8.07;3,305.13,422.41,245.08,8.07;3,305.13,433.37,245.08,8.07;3,305.13,444.32,245.08,8.07;3,305.13,455.28,217.15,8.07">In this section, we explain how we can build a solution from the optimal cost α. A basic way consists in using any enumerative algorithm for looking for an assignment with a cost α. But such a way is clearly inefficient and has a time-complexity worse than BTD's one. By so doing, we do not benefit from the tree-decomposition or from the goods which BTD has recorded during the search. So we can build a solution thanks to a method derived from BTD which would exploit the goods previously recorded. For instance, given a cluster Ci, we can look for an assignment A on Ci such that for each son Cj of Ci, A[Ci ∩ Cj] is a good. This method has a time complexity similar to BTD's one. However, it is clear that, in practice, it performs fewer nodes and constraint checks than BTD (except in the case where there is a single cluster). This method is better than the first, but it still seems too expensive because BTD may record a lot of goods. So for efficiency reasons, we must restrict the number of goods which are liable to be exploited for guiding the search for a solution. The ideal case would be to keep a single good per intersection Ci ∩ Cj. In fact, this ideal case can be reached if we memorize some additional informations when we record or use a good.</p><p coords="3,314.34,466.24,235.87,8.07;3,305.13,477.20,245.08,8.07;3,305.13,488.16,245.08,8.07;3,305.13,499.12,245.08,8.07;3,305.13,510.08,245.08,8.07;3,305.13,521.04,245.08,8.07;3,305.13,532.00,244.58,8.07;3,305.13,542.95,245.08,8.07;3,305.13,553.91,245.08,8.35;3,305.13,564.87,245.08,8.35;3,305.13,575.83,245.08,8.07;3,305.13,586.79,245.08,8.07;3,305.13,597.75,239.18,8.07">Keeping a single good per intersection means that for each intersection, we keep the good which participates in an optimal solution. The main difficulty comes from the forward-jumps which may occur during the search. Indeed, when BTD uses a good of Ci with respect to Cj, it does not visit again the subproblem rooted in Cj. So it does not check the goods of Cj with respect to any son of Cj. For instance, by using a good on C1 ∩ C2, BTD does not check the goods of C2 with respect to C3. Therefore, when BTD records a new good g of Ci with respect to Cj, it must also memorize, for each son C k of Cj, the good on Cj ∩ C k which is exploited for building the current good g. By applying recursively this concept, we keep exactly one good per intersection. Thanks to a suitable data structure, these additional recordings do not change the space and time complexities of BTD.</p><p coords="3,314.34,608.71,235.87,8.07;3,305.13,619.67,245.08,8.07;3,305.13,630.63,142.80,8.07;3,447.93,635.60,2.66,4.37;3,454.32,630.63,95.88,8.07;3,305.13,641.58,101.70,8.07">Then, for computing a solution, we first assign the variables which appear in at least one intersection Ci ∩ Cj with the value they have in the corresponding good. We note UC i the set of unassigned variables of Ci. Clearly, we have</p><formula xml:id="formula_8">UC i = Ci -(C p(i) ∪ C j ∈Sons(C i ) Cj).</formula><p coords="3,305.13,654.18,245.08,8.07;3,305.13,665.13,63.49,8.07;3,368.62,670.11,2.66,4.37;3,372.28,665.13,160.65,8.07;3,532.93,670.11,2.66,4.37;3,543.04,665.13,7.16,7.86;3,305.13,676.09,241.43,8.68;3,546.55,681.07,2.66,4.37;3,305.13,687.05,245.08,8.07;3,305.13,698.01,245.08,8.07;3,305.13,708.97,245.08,8.07;3,305.13,719.93,156.35,8.07;3,461.48,724.91,2.66,4.37;3,465.13,719.93,85.07,7.86;4,42.11,72.22,150.93,7.86;4,204.74,77.50,42.32,6.31;4,249.09,72.22,9.96,7.86;4,259.06,77.20,2.93,4.37;4,265.29,72.22,21.90,8.07;4,42.11,85.91,18.08,7.86;4,72.05,91.18,42.32,6.31;4,116.40,85.91,11.42,7.86;4,127.82,90.89,2.93,4.37;4,134.80,85.91,30.71,8.07;4,165.51,90.89,2.93,4.37;4,169.73,85.91,14.05,7.86;4,183.79,90.89,2.93,4.37;4,188.01,85.91,99.18,8.07;4,42.11,98.50,245.08,8.07;4,42.11,109.46,245.08,8.07;4,42.11,120.41,24.48,8.07;4,66.60,125.39,2.66,4.37;4,70.25,120.41,216.94,8.07;4,42.11,131.37,29.31,7.86;4,71.42,129.61,3.95,5.24;4,75.99,131.37,146.37,8.07;4,222.36,136.35,2.66,4.37;4,226.01,131.37,61.18,8.07;4,42.11,142.33,245.08,8.07;4,42.11,153.29,162.16,8.07">For each cluster Ci, we consider the subproblem defined by the subgraph (Ci, CC i ) of the constraint graph (X, C) with CC i = C ∩(Ci ×(Ci\C p(i) )). For each subproblem, only the variables of UC i must be assigned. Moreover, we can solve independently each subproblem since each intersection Ci ∩ Cj is a separator of the graph (X, C). Then, for each subproblem Ci, the initial lower bound (if we use BB) is defined by |{c = {x, y} ∈ CC i |∃Cj ∈ Sons(Ci), x ∈ Ci and y ∈ Ci ∩ Cj and A violates c}| + C j ∈Sons(C i ) αC j where A = C j ∈Sons(C i ) AC j and (AC j , αC j ) is the good of Ci with respect to Cj. Straightforwardly, the two terms of the previous sum involve different constraints. Regarding the upper bound, it is simply αC i . The time-complexity of this method is, in the worst case, O(nmd k ) where k is the size of the largest set UC i . Of course, finding an optimal solution still requires an enumeration, but our method limits this enumeration to its strict minimum.</p><p coords="4,51.33,164.25,235.86,8.07;4,42.11,175.21,245.08,8.07;4,42.11,186.17,245.08,8.07;4,42.11,197.13,245.08,8.07;4,42.11,208.09,237.51,8.07;4,279.62,206.32,3.49,5.24;4,283.61,208.09,3.59,7.86;4,42.11,219.04,67.96,8.07;4,110.06,217.28,3.49,5.24;4,114.06,219.04,140.64,8.07">Finally, if there is a single cluster, obviously, we have k = n and providing an optimal solution requires an enumeration on n variables. To avoid such a redundant work, we add to BTD the ability to record the best known assignment for the variables of the root cluster. This trade-off slightly changes the space-complexity (O(n + n.s.d s ) instead of O(n.s.d s )) while saving many redundant works.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5" coords="4,42.11,244.08,155.91,9.82">EXPERIMENTAL RESULTS</head><p coords="4,42.11,261.85,245.08,8.07;4,42.11,272.81,245.08,8.07;4,42.11,283.76,245.08,8.07;4,42.11,294.72,245.08,8.07;4,42.11,305.68,6.98,8.07;4,65.81,305.68,221.38,8.07;4,42.11,316.64,245.08,8.07;4,42.11,327.60,245.08,8.07;4,42.11,338.56,245.08,8.07;4,42.11,349.52,245.08,8.07;4,42.11,360.48,245.08,8.07;4,42.11,371.44,160.86,8.07">The second main question raised by BTD deals with its practical efficiency. Thanks to theoretical results and some intuitive ideas, we can think that BTD is efficient on some instances (in particular if they have a good structure) but no experimental result is presented in <ref type="bibr" target="#b21">[22]</ref>. Indeed, first, the time-complexity bound of BTD is clearly better than one of enumerative methods since w + 1 ≤ n. Then, by recording and using goods, BTD solves each subproblem only once, which allows BTD to save time and constraint checks. In contrast, BTD uses local lower and upper bounds, what may limit its pruning capacity. Consequently, some experimentations are required in order to really assess the practical interest of BTD.</p><p coords="4,51.33,382.39,235.87,8.07;4,42.11,393.35,245.08,8.07;4,42.11,404.31,245.08,8.07;4,42.11,415.27,245.08,8.07;4,42.11,426.23,245.08,8.07;4,42.11,437.19,245.08,8.07;4,42.11,448.15,245.08,8.07;4,42.11,459.11,245.08,8.07;4,42.11,470.07,245.08,8.07;4,42.11,481.02,245.08,8.07;4,42.11,491.98,158.31,8.07;4,217.91,491.98,69.28,8.07;4,42.11,502.94,245.08,8.07;4,42.11,513.90,245.08,8.07;4,42.11,524.86,245.08,8.07;4,42.11,535.82,34.04,8.07;4,92.94,535.82,194.25,8.07;4,42.11,546.78,245.08,8.07;4,42.11,557.74,245.08,8.07;4,42.11,568.70,245.08,8.07;4,42.11,579.66,245.08,8.07;4,42.11,590.61,44.57,8.07;4,86.68,595.59,2.66,4.37;4,90.33,590.61,19.66,7.86;4,109.99,595.59,2.66,4.37;4,113.64,590.61,33.12,8.07;4,146.76,595.59,2.66,4.37;4,153.25,590.61,118.98,8.07;4,272.23,595.59,2.66,4.37;4,278.72,590.61,8.47,8.07;4,42.11,601.57,203.50,8.07">This section provides empirical results on random and real-world instances. In both cases, the experimentations are realized on a linuxbased PC with an Intel Pentium IV 2.4 GHz and 512Mb of memory. For random instances, we limit to half an hour the time spent for solving a given instance. So, sometimes, some instances may be unsolved. For these instances, we consider that the running time is half an hour. For each class of random instances, we solve 50 instances. The presented results are then the averages of results obtained for each instance. For both random and real-world instances, a tree-decomposition is computed by triangulating the constraint graph (thanks to the algorithm proposed in <ref type="bibr" target="#b18">[19]</ref>) and by searching the maximal cliques of the triangulated constraint graph. From this tree-decomposition, we produce a tree-decomposition whose parameter s does not exceed 5 for random instances and 10 for real-world ones (see <ref type="bibr" target="#b6">[7]</ref> for more details about this computation), which limits the memory requirements of BTD. For efficiency reasons, BTD is based on FC (instead of BB), what does not change any previous theoretical results. Inside each cluster, the variable heuristic for BTD is dom/deg which first chooses the variable xi which minimizes the ratio |dx i |/|Γx i | with dx i the current domain of xi and Γx i its neighbour set. We do not use a particular value heuristic.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.1" coords="4,42.11,626.61,109.70,9.82">Random instances</head><p coords="4,42.11,644.38,245.08,8.07;4,42.11,655.33,245.08,8.07;4,42.11,666.29,230.46,8.07;4,284.01,666.29,3.17,8.07;4,42.11,677.25,245.08,8.07;4,42.11,688.21,245.08,8.07;4,42.11,699.17,245.08,8.07;4,42.11,710.13,245.08,8.07;4,42.11,721.09,245.08,8.07;4,42.11,732.05,239.20,8.07;4,314.34,262.19,235.87,8.07;4,305.13,273.15,245.08,8.07;4,305.13,284.11,245.08,8.07;4,305.13,295.07,245.08,8.07;4,305.13,306.03,172.71,8.07;4,493.21,306.03,56.99,8.07;4,305.13,316.99,245.08,8.07;4,305.13,327.95,245.08,8.07;4,305.13,338.91,245.08,8.07;4,305.13,349.86,245.08,8.07;4,305.13,360.82,245.08,8.07;4,305.13,371.78,74.36,8.07;4,400.98,371.78,62.34,8.07;4,480.35,371.78,69.86,8.07;4,305.13,382.74,245.08,8.07;4,305.13,393.70,245.08,8.07;4,305.13,404.66,96.73,8.07;4,413.62,404.66,3.17,8.07;4,314.34,523.83,235.87,8.07;4,305.13,534.79,97.88,8.07;4,409.61,534.79,140.60,8.07;4,305.13,545.75,245.08,8.07;4,305.13,556.70,245.08,8.07;4,305.13,567.66,245.08,8.07;4,305.13,578.62,245.08,8.07;4,305.13,589.58,245.08,8.07;4,305.13,600.54,245.08,8.07;4,305.13,611.50,245.08,8.07;4,305.13,622.46,245.08,8.07;4,305.13,633.42,135.69,8.07;4,445.98,633.42,104.22,8.07;4,305.13,644.38,245.08,8.07;4,305.13,655.33,245.08,8.07;4,305.13,666.29,245.08,8.07;4,305.13,677.25,245.08,8.07;4,305.13,688.21,245.08,8.07;4,305.13,699.17,245.08,8.07;4,305.13,710.13,245.08,8.07;4,305.13,721.09,241.71,8.07">We first assess the behaviour of BTD on classical random instances. In the classical CSP framework, BTD solves classical random instances as efficiently as the best classical enumerative algorithms <ref type="bibr" target="#b6">[7]</ref>, even if these instances do not present a priori good structural properties. Unfortunately, in the Max-CSP framework, in many cases, BTD can perform worse than algorithms like FC or FC-MRDAC. Indeed, as these instances do not have good structural properties, the clusters are often under-constrained and so BTD spends a lot of time to enumerate all possible solutions (because BTD exploits local bounds). Then, we study the practical interest of BTD on structured random instances, for which one can expect that BTD provides better results than classical algorithms thanks to the exploitation of the structure. For these experiments, we use the model of structured random instances proposed in <ref type="bibr" target="#b6">[7]</ref>. We consider several classes (n, d, rmax, T, smax). An instance of the class (n, d, rmax, T, smax) has n variables (each one having a domain of size d). Its constraint graph is a clique-tree such that the size of the largest clique is rmax and the size of the largest intersection is at most smax. T denotes the tightness of each constraint. We compare BTD with FC, RDS <ref type="bibr" target="#b22">[23]</ref> and FC-MRDAC <ref type="bibr" target="#b12">[13]</ref>. RDS and FC use dom/deg as a variable heuristic (in a static way for RDS) and no particular value heuristic. For FC-MRDAC, we use the implementation provided by J. Larrosa <ref type="bibr" target="#b8">[9]</ref>. We can first observe that, for the class of structured random instances presented in figure <ref type="figure" target="#fig_2">3</ref>, BTD outperforms the three classical methods for any tightness. In effect, BTD solves these instances between 7 and 14 times faster than FC-MRDAC. This gain is obtained thanks to the exploitation of structural valued goods. Goods allow BTD to avoid visiting some redundant parts of the search. So, BTD achieves less constraint checks than each of the three algorithms. On the average, only a few hundred goods are produced, but each good is used up to 8,000 times. In order to confirm these results, we then compare BTD, FC-MRDAC, FC and RDS on four other classes of structured random instances (see table <ref type="table" target="#tab_0">1</ref>). We first note that, for some classes, FC-MRDAC or RDS are unable to solve every instance while BTD solves each of them in only a few seconds. Then we observe that BTD is significantly more efficient than FC-MRDAC, FC and RDS on these structured instances. It fully benefits from the structure. Indeed, like for the first class, only a few goods are recorded but their use allows BTD to prune a lot of branches and to achieve less constraint checks. Therefore, BTD makes a good trade-off between time and space since this recording does not require much memory.</p><p coords="4,314.34,732.05,235.87,8.07;5,42.11,71.11,245.08,8.07;5,42.11,82.07,245.08,8.07;5,42.11,93.03,245.08,8.07">Finally, we observe that the method proposed in section 4 for com-puting an optimal solution requires at most a thousand additional constraint checks, which is insignificant with respect to the millions of constraint checks performed by BTD to compute the optimal cost.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.2" coords="5,42.11,124.48,121.70,9.82">Real-world instances</head><p coords="5,42.11,147.62,245.08,8.07;5,42.11,158.58,105.00,8.07;5,147.12,156.81,2.99,5.38;5,150.60,158.58,136.59,8.07;5,42.11,169.54,205.28,8.07;5,258.64,169.54,28.54,8.07;5,42.11,180.50,245.08,8.07;5,42.11,191.46,245.08,8.07;5,42.11,202.41,245.08,8.07;5,42.11,213.37,224.93,8.07;5,283.75,213.37,3.44,8.07">We experiment BTD on some real-world instances of the CELAR from the FullRLFAP archive<ref type="foot" target="#foot_1">foot_1</ref> . These instances correspond to radio link frequency assignment problems (for more details, see <ref type="bibr" target="#b2">[3]</ref>). Some of them can be easily expressed as binary Max-CSPs. We focus our study on the SUBCELAR class which contains five subproblems produced from the SCEN-06 instance (one of the hardest instances in the archive). We exploit the simplification proposed by T. Schiex <ref type="bibr" target="#b19">[20]</ref>.</p><p coords="5,42.11,224.33,245.08,8.07;5,42.11,235.29,245.08,8.07;5,42.11,246.25,245.08,8.07;5,42.11,257.21,245.08,8.07;5,42.11,268.17,245.08,8.07;5,42.11,279.13,163.65,8.07">It consists in removing the hard equality constraints and dividing by two the number of variables. By so doing, we obtain a smaller constraint graph and so a better tree-decomposition. For example, the smallest instance (SUBCELAR0) has 16 variables and 57 constraints while the largest (SUBCELAR4) has 22 variables and 131 constraints. Domains contain 36 or 44 values.</p><p coords="5,51.33,290.09,235.87,8.07;5,42.11,301.04,245.08,8.07;5,42.11,312.00,245.08,8.07;5,42.11,322.96,245.08,8.07;5,42.11,333.92,245.08,8.07;5,42.11,344.88,245.08,8.07;5,42.11,355.84,245.08,8.07;5,42.11,366.80,197.87,8.07">As shown in table 2, FC-BTD succeeds in solving all the SUB-CELAR instances. These results are mostly due to the exploitation of structural goods. Indeed, on the average, BTD exploits each good between 9 and 261 times, which allows it to save many redundant works. For information, for these instances, computing an optimal solution from the optimal cost requires at most 3,270 constraint checks, which is insignificant with respect to the millions of constraint checks achieved for computing the optimal cost.</p><p coords="5,51.33,377.76,167.18,8.07;5,283.46,377.76,3.73,8.07;5,42.11,388.72,245.08,8.07;5,42.11,399.67,203.15,8.07;5,264.91,399.67,22.28,8.07;5,42.11,410.63,245.08,8.07;5,42.11,421.59,245.08,8.07;5,42.11,432.55,245.08,8.07;5,42.11,443.51,96.38,8.07;5,158.15,443.51,129.04,8.07;5,42.11,454.47,245.08,8.07;5,42.11,465.43,178.92,8.07;5,236.91,465.43,50.27,8.07;5,42.11,476.39,245.08,8.07;5,42.11,487.35,245.08,8.07;5,42.11,498.30,71.87,8.07;5,125.73,498.30,161.46,8.07;5,42.11,509.26,245.08,8.07;5,42.11,520.22,245.08,8.07;5,42.11,531.18,245.08,8.07;5,42.11,542.14,245.08,8.07;5,42.11,553.10,245.08,8.07;5,42.11,564.06,245.08,8.07;5,42.11,575.02,245.08,8.07;5,42.11,585.98,220.12,8.07">Comparing our results with previous ones (e.g. <ref type="bibr" target="#b12">[13,</ref><ref type="bibr" target="#b7">8,</ref><ref type="bibr" target="#b11">12,</ref><ref type="bibr" target="#b16">17,</ref><ref type="bibr" target="#b10">11]</ref>) is quite difficult because the computer architectures are conceptually different and experimental protocols differ. For instance, <ref type="bibr" target="#b12">[13]</ref> solves the SUBCELAR instances by using the optimal cost as initial upper bound while BTD does not exploit any initial upper bound. Nevertheless, for information, FC-MRDAC solves SUBCELAR2 in about 23,000 s on a Sun Sparc 2. <ref type="bibr" target="#b10">[11]</ref> takes also advantage of the problem structure to provide theoretical time and space complexity bounds but the experimental results are not convincing. In <ref type="bibr" target="#b16">[17]</ref>, an improved version of RDS obtains, on a Pentium IV 1.8 GHz based PC, either better results or worse ones than BTD's ones. Comparing BTD and the Koster's method <ref type="bibr" target="#b7">[8]</ref>, the best known method for solving CELAR instances, is not easy because this method exploits many pretreatments which reduce the problem size (and so the size of the constraint graph). Furthermore, we have not studied yet the influence of some structural parameters (like w or s) on the behaviour of BTD. So, by adding to BTD some pretreatments like Koster's ones or thanks to a better choice for some parameters, we can expect to improve the practical efficiency of BTD. In practice, these improvements are needed for solving larger and harder instances like SCEN-06. </p></div><figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_0" coords="2,307.87,181.13,239.59,7.17;2,389.81,190.10,75.71,7.17"><head>Figure 1 (Figure 1 .</head><label>11</label><figDesc>Figure 1. (a) A constraint graph on 8 variables. (b) A tree-decomposition of this constraint graph.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_1" coords="3,111.69,309.11,103.68,7.17"><head>Figure 2 .</head><label>2</label><figDesc>Figure 2. The BTD algorithm.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_2" coords="4,316.62,216.58,222.10,7.17;4,347.44,225.55,160.45,7.17"><head>Figure 3 .</head><label>3</label><figDesc>Figure 3. Mean run-time in seconds (with a log scale) for FC-BTD, FC-MRDAC, FC and RDS on class (30,5,10,T ,5).</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_0" coords="4,310.99,428.62,233.36,71.13"><head>Table 1 .</head><label>1</label><figDesc>Mean run-time in seconds (respectively number of unsolved instances) for FC-BTD, FC-MRDAC, FC and RDS on random structured instances.</figDesc><table coords="4,320.94,456.31,213.45,43.44"><row><cell>Classe</cell><cell cols="2">FC-BTD FC-MRDAC</cell><cell>FC</cell><cell>RDS</cell></row><row><cell>(30,10,10,78,5)</cell><cell>18.9</cell><cell cols="2">280.6 (1) 124.2</cell><cell>154.9 (1)</cell></row><row><cell>(40,5,10,15,5)</cell><cell>2.7</cell><cell cols="2">144.6 (1) 149.3</cell><cell>152.8 (0)</cell></row><row><cell>(40,10,10,55,5)</cell><cell>7.6</cell><cell>318.5 (3)</cell><cell>77.6</cell><cell>503.1 (8)</cell></row><row><cell>(40,5,15,9,5)</cell><cell>15.5</cell><cell>160.3 (1)</cell><cell>64.2</cell><cell>109.8 (0)</cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_1" coords="5,49.81,613.18,229.68,80.54"><head>Table 2 .</head><label>2</label><figDesc>Results obtained by FC-BTD on SUBCELAR instances</figDesc><table coords="5,49.81,631.81,229.68,61.91"><row><cell>Instance</cell><cell>Time (s)</cell><cell># goods</cell><cell># good uses</cell><cell># good checks</cell></row><row><cell></cell><cell></cell><cell></cell><cell>(thousands)</cell><cell>(millions)</cell></row><row><cell>SUBCELAR 0</cell><cell>2.5</cell><cell>34,170</cell><cell>306</cell><cell>1.57</cell></row><row><cell>SUBCELAR 1</cell><cell>308</cell><cell>80,375</cell><cell>1,336</cell><cell>6.48</cell></row><row><cell>SUBCELAR 2</cell><cell>405</cell><cell>96,980</cell><cell>996</cell><cell>15.64</cell></row><row><cell>SUBCELAR 3</cell><cell>1,883</cell><cell>515,735</cell><cell>19,661</cell><cell>162.70</cell></row><row><cell>SUBCELAR 4</cell><cell>122,933</cell><cell>403,282</cell><cell>105,386</cell><cell>844.44</cell></row></table></figure>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="1" xml:id="foot_0" coords="1,53.60,681.69,233.59,7.17;1,49.09,690.25,128.33,6.99"><p>LSIS, Université d'Aix-Marseille III, Marseille, France. Email: {philippe.jegou,cyril.terrioux}@lsis.org</p></note>
+			<note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="2" xml:id="foot_1" coords="5,48.26,732.10,194.77,7.17"><p>we thank the Centre d'Electronique de l'Armement (France).</p></note>
+		</body>
+		<back>
+
+			<div type="acknowledgement">
+<div><head n="6" coords="5,305.13,71.19,208.68,9.82">CONCLUSION AND FUTURE WORKS</head><p coords="5,305.13,88.95,245.08,8.07;5,305.13,99.91,245.08,8.07;5,305.13,110.87,245.08,8.07;5,305.13,121.83,245.08,8.07;5,305.13,132.79,245.08,8.07;5,305.13,143.75,245.08,8.07;5,305.13,154.70,245.08,8.07;5,305.13,165.66,245.08,8.07;5,305.13,176.62,122.29,8.07">In this paper, we have raised two questions about the <rs type="funder">BTD</rs> method. The first one concerns the construction of an optimal solution from the optimal cost provided by BTD. The second one deals with the practical efficiency of BTD. Then we have proposed an efficient method for computing such an optimal solution. Finally, we have shown the practical interest of BTD for solving instances with good structural properties. Indeed, BTD clearly outperforms FC-MRDAC, FC and RDS on random structured instances and it succeeds in solving all the SUBCELAR instances.</p><p coords="5,314.34,187.58,235.87,8.07;5,305.13,198.54,245.08,8.07;5,305.13,209.50,77.44,8.07;5,407.85,209.50,142.35,8.07;5,305.13,220.46,245.08,8.07;5,305.13,231.42,245.08,8.07;5,305.13,242.38,245.08,8.07;5,305.13,253.33,87.51,8.07;5,404.40,253.33,3.17,8.07">Regarding the future works, BTD can be improved by taking into account the constraints between unassigned variables (for instance by using arc-consistency <ref type="bibr" target="#b12">[13,</ref><ref type="bibr" target="#b3">4]</ref>). Then, studying the influence of some structural parameters on the behaviour of BTD can help us to optimize some choices about these parameters, which would allow BTD to obtain better results. Finally, we can add to BTD some preatreatments like Koster's ones <ref type="bibr" target="#b7">[8]</ref>.</p></div>
+			</div>
+			<listOrg type="funding">
+			</listOrg>
+			<div type="references">
+
+				<listBibl>
+
+<biblStruct coords="5,324.38,293.90,225.82,7.17;5,324.38,302.87,225.82,7.17;5,324.38,311.83,55.12,7.17" xml:id="b0">
+	<analytic>
+		<title level="a" type="main">Complexity of finding embeddings in a k-tree</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Arnborg</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Corneil</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Proskurowski</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">SIAM Journal of Discrete Mathematics</title>
+		<imprint>
+			<biblScope unit="volume">8</biblScope>
+			<biblScope unit="page" from="277" to="284" />
+			<date type="published" when="1987">1987</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,320.80,225.82,7.17;5,324.38,329.77,163.23,7.17" xml:id="b1">
+	<analytic>
+		<title level="a" type="main">Constraint solving over semirings</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Bistarelli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">U</forename><surname>Montanari</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Rossi</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proc. of IJCAI</title>
+		<meeting>of IJCAI</meeting>
+		<imprint>
+			<date type="published" when="1995">1995</date>
+			<biblScope unit="page" from="624" to="630" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,338.73,225.82,7.17;5,324.38,347.70,193.47,7.17" xml:id="b2">
+	<analytic>
+		<title/>
+		<author>
+			<persName><forename type="first">C</forename><surname>Cabon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>De Givry</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Lobjois</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Schiex</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">P</forename><surname>Warners</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Radio Link Frequency Assignment</title>
+		<imprint>
+			<biblScope unit="volume">4</biblScope>
+			<biblScope unit="page" from="79" to="89" />
+			<date type="published" when="1999">1999</date>
+		</imprint>
+	</monogr>
+	<note>Constraints</note>
+</biblStruct>
+
+<biblStruct coords="5,324.38,356.67,225.83,7.17;5,324.38,365.63,126.54,7.17" xml:id="b3">
+	<analytic>
+		<title level="a" type="main">Arc consistency for soft constraints</title>
+		<author>
+			<persName><forename type="first">M</forename><surname>Cooper</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Schiex</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Artificial Intelligence</title>
+		<imprint>
+			<biblScope unit="volume">154</biblScope>
+			<biblScope unit="page" from="199" to="227" />
+			<date type="published" when="2004">2004</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,374.60,225.82,7.17;5,324.38,383.56,173.70,7.17" xml:id="b4">
+	<analytic>
+		<title level="a" type="main">Topological Parameters for Time-Space Tradeoff</title>
+		<author>
+			<persName><forename type="first">R</forename><surname>Dechter</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><forename type="middle">El</forename><surname>Fattah</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Artificial Intelligence</title>
+		<imprint>
+			<biblScope unit="volume">125</biblScope>
+			<biblScope unit="page" from="93" to="118" />
+			<date type="published" when="2001">2001</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,392.53,225.83,7.17;5,324.38,401.50,100.64,7.17" xml:id="b5">
+	<analytic>
+		<title level="a" type="main">Partial constraint satisfaction</title>
+		<author>
+			<persName><forename type="first">E</forename><surname>Freuder</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Wallace</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Artificial Intelligence</title>
+		<imprint>
+			<biblScope unit="volume">58</biblScope>
+			<biblScope unit="page" from="21" to="70" />
+			<date type="published" when="1992">1992</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,410.46,225.83,7.17;5,324.38,419.43,225.82,7.17;5,324.38,428.40,35.20,7.17" xml:id="b6">
+	<analytic>
+		<title level="a" type="main">Hybrid backtracking bounded by treedecomposition of constraint networks</title>
+		<author>
+			<persName><forename type="first">P</forename><surname>Jégou</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Terrioux</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Artificial Intelligence</title>
+		<imprint>
+			<biblScope unit="volume">146</biblScope>
+			<biblScope unit="page" from="43" to="75" />
+			<date type="published" when="2003">2003</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,437.36,225.82,7.17;5,324.38,446.33,166.79,7.17" xml:id="b7">
+	<monogr>
+		<author>
+			<persName><forename type="first">A</forename><surname>Koster</surname></persName>
+		</author>
+		<title level="m">Frequency Assignment -Models and Algorithms</title>
+		<imprint>
+			<date type="published" when="1999-11">November 1999</date>
+		</imprint>
+		<respStmt>
+			<orgName>University of Maastricht</orgName>
+		</respStmt>
+	</monogr>
+	<note>Ph.D. dissertation</note>
+</biblStruct>
+
+<biblStruct coords="5,324.38,455.30,166.59,7.17" xml:id="b8">
+	<monogr>
+		<title/>
+		<author>
+			<persName><forename type="first">J</forename><surname>Larrosa</surname></persName>
+		</author>
+		<ptr target="http://www.lsi.upc.es/larrosa/pfc-mrdac" />
+		<imprint/>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,464.26,225.83,7.17;5,324.38,473.23,23.24,7.17" xml:id="b9">
+	<analytic>
+		<title level="a" type="main">On arc and node consistency</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Larrosa</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proc. of AAAI</title>
+		<meeting>of AAAI</meeting>
+		<imprint>
+			<date type="published" when="2002">2002</date>
+			<biblScope unit="page" from="48" to="53" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,482.19,225.82,7.17;5,324.38,491.16,225.83,7.17;5,324.38,500.13,100.17,7.17" xml:id="b10">
+	<analytic>
+		<title level="a" type="main">Boosting Search with Variable Elimination in Constraint Optimization and Constraint Satisfaction Problems</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Larrosa</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Dechter</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Constraints</title>
+		<imprint>
+			<biblScope unit="volume">8</biblScope>
+			<biblScope unit="issue">3</biblScope>
+			<biblScope unit="page" from="303" to="326" />
+			<date type="published" when="2003">2003</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,509.09,225.83,7.17;5,324.38,518.06,182.51,7.17" xml:id="b11">
+	<analytic>
+		<title level="a" type="main">Pseudo-Tree Search with Soft Constraints</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Larrosa</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Meseguer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Sánchez</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proc. of ECAI</title>
+		<meeting>of ECAI</meeting>
+		<imprint>
+			<date type="published" when="2002">2002</date>
+			<biblScope unit="page" from="131" to="135" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,527.03,225.82,7.17;5,324.38,535.99,201.59,7.17" xml:id="b12">
+	<analytic>
+		<title level="a" type="main">Maintaining reversible DAC for Max-CSP</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Larrosa</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Meseguer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Schiex</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Artificial Intelligence</title>
+		<imprint>
+			<biblScope unit="volume">107</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page" from="149" to="163" />
+			<date type="published" when="1999">1999</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,544.96,225.82,7.17;5,324.38,553.93,209.18,7.17" xml:id="b13">
+	<analytic>
+		<title level="a" type="main">In the quest of the best form of local consistency for Weighted CSP</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Larrosa</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Schiex</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proc. of IJCAI</title>
+		<meeting>of IJCAI</meeting>
+		<imprint>
+			<date type="published" when="2003">2003</date>
+			<biblScope unit="page" from="239" to="244" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,562.89,225.83,7.17;5,324.38,571.86,155.97,7.17" xml:id="b14">
+	<analytic>
+		<title level="a" type="main">Tree-based Russian Doll Search</title>
+		<author>
+			<persName><forename type="first">P</forename><surname>Meseguer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Sánchez</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proc. of CP Workshop on soft constraint</title>
+		<meeting>of CP Workshop on soft constraint</meeting>
+		<imprint>
+			<date type="published" when="2000">2000</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,580.82,225.82,7.17;5,324.38,589.79,108.56,7.17" xml:id="b15">
+	<analytic>
+		<title level="a" type="main">Specializing Russian Doll Search</title>
+		<author>
+			<persName><forename type="first">P</forename><surname>Meseguer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Sánchez</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proc. of CP</title>
+		<meeting>of CP</meeting>
+		<imprint>
+			<date type="published" when="2001">2001</date>
+			<biblScope unit="page" from="464" to="478" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,598.76,225.83,7.17;5,324.38,607.72,211.06,7.17" xml:id="b16">
+	<analytic>
+		<title level="a" type="main">Opportunistic Specialization in Russian Doll Search</title>
+		<author>
+			<persName><forename type="first">P</forename><surname>Meseguer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Sánchez</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Verfaillie</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proc. of CP</title>
+		<meeting>of CP</meeting>
+		<imprint>
+			<date type="published" when="2002">2002</date>
+			<biblScope unit="page" from="264" to="279" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,616.69,225.82,7.17;5,324.38,625.66,150.53,7.17" xml:id="b17">
+	<analytic>
+		<title level="a" type="main">Graph minors II: Algorithmic aspects of tree-width</title>
+		<author>
+			<persName><forename type="first">N</forename><surname>Robertson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><forename type="middle">D</forename><surname>Seymour</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Algorithms</title>
+		<imprint>
+			<biblScope unit="volume">7</biblScope>
+			<biblScope unit="page" from="309" to="322" />
+			<date type="published" when="1986">1986</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,634.62,225.82,7.17;5,324.38,643.59,225.83,7.17;5,324.38,652.56,23.24,7.17" xml:id="b18">
+	<analytic>
+		<title level="a" type="main">Algorithmic Aspects of Vertex Elimination on Graphs</title>
+		<author>
+			<persName><forename type="first">D</forename><surname>Rose</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Tarjan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Lueker</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">SIAM Journal on computing</title>
+		<imprint>
+			<biblScope unit="volume">5</biblScope>
+			<biblScope unit="page" from="266" to="283" />
+			<date type="published" when="1976">1976</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,661.52,184.59,7.17" xml:id="b19">
+	<monogr>
+		<title/>
+		<author>
+			<persName><forename type="first">T</forename><surname>Schiex</surname></persName>
+		</author>
+		<ptr target="http://www.inra.fr/bia/t/schiex/doc/celare.html" />
+		<imprint/>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,670.49,225.82,7.17;5,324.38,679.45,225.83,7.17;5,324.38,688.42,23.24,7.17" xml:id="b20">
+	<analytic>
+		<title level="a" type="main">Valued Constraint Satisfaction Problems: hard and easy problems</title>
+		<author>
+			<persName><forename type="first">T</forename><surname>Schiex</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Fargier</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Verfaillie</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proc. of IJCAI</title>
+		<meeting>of IJCAI</meeting>
+		<imprint>
+			<date type="published" when="1995">1995</date>
+			<biblScope unit="page" from="631" to="637" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,697.39,225.83,7.17;5,324.38,706.35,213.19,7.17" xml:id="b21">
+	<analytic>
+		<title level="a" type="main">Bounded backtracking for the valued constraint satisfaction problems</title>
+		<author>
+			<persName><forename type="first">C</forename><surname>Terrioux</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Jégou</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proc. of CP</title>
+		<meeting>of CP</meeting>
+		<imprint>
+			<date type="published" when="2003">2003</date>
+			<biblScope unit="page" from="709" to="723" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct coords="5,324.38,715.32,225.83,7.17;5,324.38,724.29,225.83,7.17;5,324.38,733.25,39.18,7.17" xml:id="b22">
+	<analytic>
+		<title level="a" type="main">Russian Doll Search for Solving Constraint Optimization Problems</title>
+		<author>
+			<persName><forename type="first">G</forename><surname>Verfaillie</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Lemaître</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Schiex</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proc. of AAAI</title>
+		<meeting>of AAAI</meeting>
+		<imprint>
+			<date type="published" when="1996">1996</date>
+			<biblScope unit="page" from="181" to="187" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+				</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

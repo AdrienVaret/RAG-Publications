@@ -158,6 +158,14 @@ def test_reapply_keeps_merge_decision(tmp_settings, store, make_doc, pdfs):
     assert [r.id for r in store.list_documents()] == [keep]
 
 
+def test_force_reports_only_really_removed_files(tmp_settings, store, make_doc, pdfs):
+    # Avec --force, les documents retraités sont effacés puis réinsérés : ce ne sont pas des suppressions.
+    run_ingest(tmp_settings, FakeParser(make_doc), store, confirm_removals=YES)
+    (tmp_settings.paths.pdf_dir / "a.pdf").unlink()
+    r = run_ingest(tmp_settings, FakeParser(make_doc), store, force=True, confirm_removals=YES)
+    assert r.removed == ["a.pdf"]
+
+
 def test_force_from_cache_does_not_need_grobid(tmp_settings, store, make_doc, pdfs):
     run_ingest(tmp_settings, FakeParser(make_doc), store, confirm_removals=YES)
     offline = FakeParser(make_doc, alive=False)

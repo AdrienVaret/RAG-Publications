@@ -36,6 +36,21 @@ def test_figures_and_references(sample_tei):
     assert d.references[1].doi == "10.2/xyz"
 
 
+def test_doi_trailing_punctuation_is_stripped():
+    # GROBID garde le point final de la phrase : « doi: 10.1007/s10732-021-09475-z. »
+    tei = b"""<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><fileDesc>
+      <titleStmt><title type="main">T</title></titleStmt>
+      <sourceDesc><biblStruct><monogr><imprint/></monogr>
+        <idno type="DOI">10.1007/s10732-021-09475-z.</idno></biblStruct></sourceDesc>
+    </fileDesc></teiHeader><text><body/><back><div><listBibl>
+      <biblStruct><analytic><title>R</title></analytic><monogr><imprint/></monogr>
+        <idno type="DOI"> 10.1007/978-3-030-58475-7_40.; </idno></biblStruct>
+    </listBibl></div></back></text></TEI>"""
+    d = tei_to_document(tei)
+    assert d.doi == "10.1007/s10732-021-09475-z"
+    assert d.references[0].doi == "10.1007/978-3-030-58475-7_40"
+
+
 def test_invalid_xml_raises():
     with pytest.raises(ParseError):
         tei_to_document(b"not xml")

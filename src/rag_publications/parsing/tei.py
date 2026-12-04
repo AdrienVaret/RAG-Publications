@@ -50,6 +50,11 @@ def _year(el) -> int | None:
     return int(when[:4]) if when[:4].isdigit() else None
 
 
+def _doi(el) -> str | None:
+    """DOI sans la ponctuation de fin de phrase que GROBID laisse parfois (« …-z. »)."""
+    return _text(el).rstrip(".,;:") or None
+
+
 def _person(pers) -> tuple[str, str]:
     forenames = [_text(f) for f in pers.xpath("t:forename", namespaces=NS)]
     return " ".join(f for f in forenames if f), _text(_first(pers, "t:surname"))
@@ -142,7 +147,7 @@ def _references(root) -> list[Reference]:
                 authors_raw="; ".join(n for n in names if n),
                 year=_year(_first(bib, ".//t:imprint/t:date")),
                 venue=venue or None,
-                doi=_text(_first(bib, ".//t:idno[@type='DOI']")) or None,
+                doi=_doi(_first(bib, ".//t:idno[@type='DOI']")),
             )
         )
     return refs
@@ -162,7 +167,7 @@ def tei_to_document(tei: bytes) -> ParsedDocument:
         authors=_authors(_first(source, "t:analytic")),
         year=_year(_first(source, ".//t:imprint/t:date[@when]")),
         venue=_text(_first(source, "t:monogr/t:title")) or None,
-        doi=_text(_first(source, ".//t:idno[@type='DOI']")) or None,
+        doi=_doi(_first(source, ".//t:idno[@type='DOI']")),
         abstract=_text(_first(root, "t:teiHeader/t:profileDesc/t:abstract")) or None,
         keywords=[_text(k) for k in root.xpath("//t:profileDesc//t:keywords/t:term", namespaces=NS)],
         language=lang,

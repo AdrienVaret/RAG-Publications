@@ -105,7 +105,7 @@ def run_ingest(
 
     for doc_id, path in to_remove:
         store.delete_document(doc_id)
-        report.removed.append(path)
+    report.removed = [path for _, path in really_gone]
     for _, _, old in plan.replaced:
         store.delete_document(old)
     for doc_id, path in plan.moved:
