@@ -37,9 +37,16 @@ Corpus : 28 PDF, dont une copie exacte (`these_CHERIF (1).pdf`) → 27 documents
 6. **Début de résumé perdu** sur `ecai2004` (« 22] presents… »).
 7. Le DOI de `these_CHERIF` était celui d'un article de sa liste de publications.
 
-Conséquence : la revue des auteurs faite après la première ingestion portait sur des noms fabriqués ; ses
-décisions (alias « djamal mohamed sami cherif », couple distinct « a habet » / « andre abrame habet ») sont
-devenues sans objet une fois les fiches corrigées.
+Conséquence : la revue des auteurs faite après la première ingestion portait sur des noms fabriqués, et ses
+deux décisions étaient **fausses**, pas seulement inutiles. L'alias « djamal mohamed sami cherif » →
+« djamal habet cherif » et le couple distinct « a habet » / « andre abrame habet » reposaient sur des noms qui
+recollaient trois personnes distinctes (Djamal Habet, Mohamed Sami Cherif, André Abramé). L'alias aurait
+rattaché un futur « Djamal Mohamed Sami Cherif » à un auteur mêlant Habet et Cherif. Les deux décisions ont été
+retirées de `overrides.toml` le 2026-12-04.
+
+**Leçon — ordre des opérations après une ingestion :** relire `rag docs report`, corriger les fiches
+(`rag docs set --authors`) **avant** de trancher `rag authors review`. Sinon on statue sur des noms inventés par
+GROBID, et ces décisions survivent à `--force` alors que les noms ont disparu.
 
 ## Sources de métadonnées comparées
 
@@ -63,10 +70,13 @@ devenues sans objet une fois les fiches corrigées.
    supprimées → il faudrait conserver plusieurs versions du TEI.
 3. Retirer l'astérisque d'appel de note en fin de titre (« … CSPs * »).
 4. Détection de doublons : un document sans titre n'est comparé que par DOI.
-5. Les décisions d'auteurs devenues sans objet pourraient être signalées par `rag status`.
+5. Les décisions d'auteurs devenues sans objet (alias ou couple distinct dont aucun nom n'existe plus en base)
+   pourraient être signalées par `rag status`.
 
 ## Remarques d'ergonomie
 
 - `rag docs report` est illisible dans un terminal de 80 colonnes (colonnes tronquées).
 - `rag docs merge` sur un document déjà retiré répond « aucun document ne correspond » au lieu de dire qu'il
   est déjà fusionné.
+- `rag authors list` compte aussi les documents retirés comme doublons (Djamal Habet : 4, dont `CHB.pdf`),
+  alors que `rag authors show` ne les affiche pas (3).
